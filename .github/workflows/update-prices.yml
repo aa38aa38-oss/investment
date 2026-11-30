@@ -1,0 +1,36 @@
+name: update-prices
+
+# 依 watchlist.txt 更新股價資料(docs/data/),不需要任何金鑰。
+on:
+  schedule:
+    - cron: "0 7 * * 1-5"    # 台股收盤後(約台北時間 15:00)
+    - cron: "30 22 * * 1-5"  # 美股收盤後(約台北時間 06:30,隔天早上)
+  workflow_dispatch: {}       # 可在 Actions 頁面手動按「Run workflow」
+  push:
+    paths: ["watchlist.txt"]  # 改名單就立刻更新
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch prices
+        id: fetch
+        run: python3 tools/fetch_prices.py --watchlist watchlist.txt --out docs/data
+        continue-on-error: true
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          if git diff --cached --quiet; then echo "沒有變動"; else git commit -m "Update price data"; git push; fi
+      - name: Fail if some symbols failed
+        if: steps.fetch.outcome == 'failure'
+        run: echo "有股票沒抓到,請看上方 Fetch prices 的記錄"; exit 1
