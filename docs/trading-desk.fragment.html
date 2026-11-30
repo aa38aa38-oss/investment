@@ -99,6 +99,34 @@ pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono)
       <label>漲跌顏色<select id="kColor"><option value="auto">依市場(台股紅漲、美股綠漲)</option><option value="tw">紅漲綠跌</option><option value="us">綠漲紅跌</option></select></label>
       <label>用自己的 CSV(日期、開高低收)<input id="kUp" type="file" accept=".csv,text/csv,text/plain"></label>
     </div>
+    <details id="wlBox" hidden>
+      <summary>管理股票名單:新增或移除股票</summary>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+        <p class="mini">在這裡輸入代號,會更新 GitHub 上的 watchlist.txt,排程自動抓價,通常 3 到 5 分鐘後選單就會出現新股票。</p>
+        <div class="grid">
+          <label>市場<select id="wlMkt"><option value="TW">台股上市(自動加 .TW)</option><option value="TWO">台股上櫃(自動加 .TWO)</option><option value="US">美股(不加尾碼)</option></select></label>
+          <label>代號<input id="wlSym" type="text" placeholder="例如 2454 或 NVDA" autocapitalize="characters" autocomplete="off"></label>
+          <label>名稱(選用)<input id="wlName" type="text" placeholder="例如 聯發科" maxlength="40" style="font-family:var(--font)"></label>
+        </div>
+        <div class="row"><button class="primary" id="wlAdd">加入名單</button><span id="wlMsg" class="mini" role="status"></span></div>
+        <p id="wlRun" class="mini"></p>
+        <div id="wlList"></div>
+        <details><summary>第一次使用:設定 GitHub 金鑰</summary>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+            <ol class="reasons mini">
+              <li>打開 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--accent)">GitHub 建立金鑰頁面</a>。</li>
+              <li>Token name 隨意取(例如 investment-watchlist),Expiration 建議選 90 天。</li>
+              <li><b>Repository access</b> 選 <b>Only select repositories</b>,只勾 <b>aa38aa38-oss/investment</b>。</li>
+              <li>Permissions → Repository permissions → <b>Contents</b> 改成 <b>Read and write</b>,其他全部保持 No access。</li>
+              <li>按 Generate token,複製那串字,貼在下面。</li>
+            </ol>
+            <p class="mini">金鑰只存在這個瀏覽器的本機儲存,不會放進網頁程式碼。它只能修改這個倉庫的檔案。請不要在共用電腦使用;不用時按「清除金鑰」,外洩或不用了請到 GitHub 的 Settings → Developer settings 撤銷。同一個 github.io 網域下的其他網頁理論上讀得到本機儲存,所以請只在你自己信任的環境使用。</p>
+            <div class="row"><input id="wlTok" type="password" placeholder="貼上金鑰(github_pat_…)" autocomplete="off" style="max-width:340px"><button id="wlTokSave">儲存金鑰</button><button id="wlTokClear">清除金鑰</button><span id="wlTokMsg" class="mini" role="status"></span></div>
+            <p class="mini">不想用金鑰:<a id="wlEdit" target="_blank" rel="noopener" style="color:var(--accent)">開啟 GitHub 編輯頁</a>手動加一行。</p>
+          </div>
+        </details>
+      </div>
+    </details>
     <p id="kMeta" class="mini"></p>
     <div class="chartbox"><canvas id="kc" role="img" aria-label="日 K 線圖,含 20 日與 60 日均線"></canvas></div>
     <div class="legend"><span><i style="background:var(--ma20)"></i>20MA</span><span><i style="background:var(--ma60)"></i>60MA</span><span>◆ 你的標記</span><span id="kInfo">把滑鼠移到圖上看開高低收;點一下圖可以標記位置。</span></div>
@@ -378,11 +406,15 @@ function sma(bars,n){var r=[],s=0;for(var i=0;i<bars.length;i++){s+=bars[i][4];i
 function setBars(bars){cur.bars=bars;cur.ma20=sma(bars,20);cur.ma60=sma(bars,60);view.hover=-1;view.pick=null;$("kPick").textContent="尚未選取位置"}
 function redUp(){var c=$("kColor").value;if(c==="tw")return true;if(c==="us")return false;return cur.market==="TW"}
 function idxOfDate(d){for(var i=0;i<cur.bars.length;i++)if(cur.bars[i][0]===d)return i;return -1}
+function fillSelects(){
+  var ks=$("kSym"),hs=$("hSym"),kv=ks.value,hv=hs.value,up=cur.uploaded?'<option value="__up">(上傳)'+esc(cur.sym)+'</option>':'<option value="__up">(使用上傳的 CSV)</option>';
+  ks.innerHTML=idxList.map(function(s){return '<option value="'+esc(s.sym)+'">'+esc(s.sym)+' · '+esc(s.name)+'</option>'}).join("")+up;
+  hs.innerHTML='<option value="">全部</option>'+idxList.map(function(s){return '<option value="'+esc(s.sym)+'">'+esc(s.sym)+'</option>'}).join("");
+  if(kv)ks.value=kv;if(ks.value!==kv&&idxList.length&&!cur.uploaded)ks.value=cur.sym||idxList[0].sym;hs.value=hv;
+}
 function loadIndex(){
   return fetch("data/index.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){idxList=a}).catch(function(){idxList=[]}).then(function(){
-    var h=idxList.map(function(s){return '<option value="'+esc(s.sym)+'">'+esc(s.sym)+' · '+esc(s.name)+'</option>'}).join("");
-    $("kSym").innerHTML=(h||"")+'<option value="__up">(使用上傳的 CSV)</option>';
-    $("hSym").innerHTML='<option value="">全部</option>'+idxList.map(function(s){return '<option value="'+esc(s.sym)+'">'+esc(s.sym)+'</option>'}).join("");
+    fillSelects();
     if(idxList.length)return pickSym(idxList[0].sym);
     $("kMeta").textContent="沒有內建的股價資料。請用上面的「上傳 CSV」,或請 Claude 幫你加入股票。";draw();recompute();
   });
@@ -1059,6 +1091,89 @@ $("bkCopy").onclick=function(){var ta=$("bkText");if(!ta.value)ta.value=JSON.str
   try{navigator.clipboard.writeText(ta.value).then(function(){$("bkMsg").textContent="已複製。"},function(){ta.select();$("bkMsg").textContent="請手動複製選取的文字。"})}catch(e){ta.select()}};
 $("bkImport").onclick=function(){try{var o=JSON.parse($("bkText").value);if(!o||!Array.isArray(o.theses))throw 0;state.theses=o.theses;state.signals=Array.isArray(o.signals)?o.signals:[];if(Array.isArray(o.analyses)){state.analyses=o.analyses;state.analyses.forEach(putAnalysis)}if(o.settings)state.settings=o.settings;save();renderAll();$("bkMsg").textContent="已匯入 "+o.theses.length+" 個想法、"+state.signals.length+" 個訊號、"+state.analyses.length+" 筆個股分析。"}catch(e){$("bkMsg").textContent="這段文字不是有效的備份,請重新貼上匯出的內容。"}};
 $("bkClearEx").onclick=function(){state.theses=state.theses.filter(function(t){return !t.ex});state.signals=state.signals.filter(function(s){return !s.ex});save();$("bkMsg").textContent="已清除範例資料。"};
+
+/* ================= watchlist manager (GitHub Pages version only) ================= */
+var GH={owner:"aa38aa38-oss",repo:"investment",branch:"claude/brave-dirac-1xsomy",path:"watchlist.txt",tokKey:"tradingdesk.ghtoken",wf:"update-prices.yml"};
+var IS_PAGES=!(window.claude&&window.claude.use),wlTimer=null;
+function ghTok(){try{return localStorage.getItem(GH.tokKey)||""}catch(e){return ""}}
+function ghHdr(){var h={"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},t=ghTok();if(t)h.Authorization="Bearer "+t;return h}
+function ghBase(){return "https://api.github.com/repos/"+GH.owner+"/"+GH.repo}
+function ghJson(r){if(r.ok)return r.json();return r.json().catch(function(){return {}}).then(function(j){throw {status:r.status,msg:j.message||""}})}
+function u8b64(s){var b=new TextEncoder().encode(s),r="";for(var i=0;i<b.length;i++)r+=String.fromCharCode(b[i]);return btoa(r)}
+function b64u8(b){var r=atob(String(b).replace(/\s/g,"")),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return new TextDecoder().decode(a)}
+function ghGet(){return fetch(ghBase()+"/contents/"+GH.path+"?ref="+encodeURIComponent(GH.branch),{headers:ghHdr(),cache:"no-store"}).then(ghJson).then(function(j){return {sha:j.sha,text:b64u8(j.content)}})}
+function ghPut(text,sha,msg){return fetch(ghBase()+"/contents/"+GH.path,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},ghHdr()),body:JSON.stringify({message:msg,content:u8b64(text),sha:sha,branch:GH.branch})}).then(ghJson)}
+function ghErr(e){
+  if(!e||!e.status)return "連不上 GitHub,請檢查網路後再試。";
+  if(e.status===401)return "金鑰無效或已過期,請重新設定。";
+  if(e.status===403||e.status===404)return ghTok()?"金鑰權限不足:需要這個倉庫的 Contents 讀寫權限。":"需要先設定 GitHub 金鑰(見下方)。";
+  if(e.status===409||e.status===422)return "名單剛被別處更新,請再按一次。";
+  return "GitHub 回應錯誤("+e.status+")。";
+}
+function wlMsg(t,bad){var e=$("wlMsg");e.textContent=t;e.style.color=bad?"var(--stop)":""}
+function wlParse(text){return text.split(/\r?\n/).map(function(l){var t=l.trim();if(!t||t[0]==="#")return {raw:l,sym:null};var p=t.split(/\s+/);return {raw:l,sym:p[0].toUpperCase(),name:t.slice(p[0].length).trim()}})}
+function wlLoad(){
+  $("wlEdit").href="https://github.com/"+GH.owner+"/"+GH.repo+"/edit/"+GH.branch+"/"+GH.path;
+  $("wlTokMsg").textContent=ghTok()?"已儲存金鑰(只存在這個瀏覽器)":"尚未設定金鑰";
+  return ghGet().then(function(r){wlRender(wlParse(r.text).filter(function(x){return x.sym}))}).catch(function(e){$("wlList").innerHTML='<p class="mini">讀不到名單:'+esc(ghErr(e))+'</p>'});
+}
+function wlRender(items){
+  var have={};idxList.forEach(function(s){have[s.sym.toUpperCase()]=s});
+  $("wlList").innerHTML=items.length?'<div class="tablewrap"><table style="min-width:0"><thead><tr><th>代號</th><th>名稱</th><th>資料</th><th></th></tr></thead><tbody>'+items.map(function(x){var h=have[x.sym];
+    return '<tr><td><b>'+esc(x.sym)+'</b></td><td>'+esc(x.name)+'</td><td class="mini">'+(h?"到 "+esc(h.asOf):"等待更新")+'</td><td><button class="small" data-wrm="'+esc(x.sym)+'">移除</button></td></tr>'}).join("")+'</tbody></table></div>':'<p class="mini">名單是空的。</p>';
+}
+function wlRunStatus(){
+  return fetch(ghBase()+"/actions/workflows/"+GH.wf+"/runs?per_page=1",{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"}).then(ghJson).then(function(j){
+    var r=j.workflow_runs&&j.workflow_runs[0];if(!r){$("wlRun").textContent="";return null}
+    var s=r.status!=="completed"?"更新工作:"+(r.status==="queued"?"排隊中":"執行中"):(r.conclusion==="success"?"更新工作:已完成":"更新工作:失敗(請到 GitHub 的 Actions 頁面查看)");
+    $("wlRun").textContent=s;return r}).catch(function(){return null});
+}
+function wlWatch(sym,adding){
+  clearInterval(wlTimer);var t0=Date.now();
+  var tick=function(){
+    wlRunStatus();
+    fetch("data/index.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(a){
+      var has=a.some(function(x){return x.sym.toUpperCase()===sym});
+      if(adding?has:!has){clearInterval(wlTimer);idxList=a;fillSelects();wlLoad();wlMsg(adding?sym+" 已經可以選了,正在切換。":sym+" 已從選單移除。");if(adding)pickSym(a.filter(function(x){return x.sym.toUpperCase()===sym})[0].sym)}
+    }).catch(function(){});
+    if(Date.now()-t0>6*60000){clearInterval(wlTimer);wlMsg("等了 6 分鐘還沒更新。可能是代號寫錯或資料來源擋住了,請到 GitHub 的 Actions 頁面看有沒有失敗。",true)}
+  };
+  wlTimer=setInterval(tick,15000);setTimeout(tick,4000);
+}
+$("wlAdd").onclick=function(){
+  var raw=($("wlSym").value||"").trim().toUpperCase(),m=$("wlMkt").value,sym=raw;
+  if(!/^[A-Z0-9][A-Z0-9.\-]{0,14}$/.test(raw)){wlMsg("代號只能用英數字、點和連字號,最多 15 個字。",true);return}
+  if(m==="TW"&&!/\.TWO?$/.test(sym))sym+=".TW";else if(m==="TWO"&&!/\.TWO?$/.test(sym))sym+=".TWO";
+  var name=($("wlName").value||"").replace(/[\u0000-\u001f\u007f<>]/g,"").trim().slice(0,40)||sym;
+  if(!ghTok()){wlMsg("請先設定 GitHub 金鑰(見下方),或用「開啟 GitHub 編輯頁」手動加。",true);return}
+  wlMsg("送出中…");$("wlAdd").disabled=true;
+  ghGet().then(function(r){
+    if(wlParse(r.text).some(function(x){return x.sym===sym})){wlMsg(sym+" 已經在名單裡。",true);return}
+    return ghPut(r.text.replace(/\s*$/,"")+"\n"+sym+" "+name+"\n",r.sha,"Add "+sym+" via web page").then(function(){
+      wlMsg("已加入 "+sym+"。排程正在抓價,選單會在幾分鐘內出現。");$("wlSym").value="";$("wlName").value="";wlLoad();wlWatch(sym,true)});
+  }).catch(function(e){wlMsg(ghErr(e),true)}).then(function(){$("wlAdd").disabled=false});
+};
+$("wlList").addEventListener("click",function(ev){
+  var e=ev.target,sym=e.getAttribute&&e.getAttribute("data-wrm");if(!sym)return;
+  if(e.getAttribute("data-armed")!=="1"){e.setAttribute("data-armed","1");e.textContent="再按一次確認";return}
+  if(!ghTok()){wlMsg("請先設定 GitHub 金鑰(見下方)。",true);return}
+  wlMsg("移除中…");
+  ghGet().then(function(r){
+    var items=wlParse(r.text),keep=items.filter(function(x){return x.sym!==sym});
+    if(keep.length===items.length){wlMsg(sym+" 不在名單裡。",true);return}
+    return ghPut(keep.map(function(x){return x.raw}).join("\n").replace(/\s*$/,"")+"\n",r.sha,"Remove "+sym+" via web page").then(function(){wlMsg("已移除 "+sym+"。資料會在幾分鐘內從選單消失。");wlLoad();wlWatch(sym,false)});
+  }).catch(function(er){wlMsg(ghErr(er),true)});
+});
+$("wlTokSave").onclick=function(){
+  var t=($("wlTok").value||"").trim(),m=$("wlTokMsg");if(!t){m.textContent="請先貼上金鑰。";return}
+  try{localStorage.setItem(GH.tokKey,t)}catch(e){m.textContent="這個瀏覽器不允許儲存。";return}
+  $("wlTok").value="";m.textContent="檢查中…";
+  fetch(ghBase(),{headers:ghHdr(),cache:"no-store"}).then(ghJson).then(function(j){
+    m.textContent=(j.permissions&&j.permissions.push===false)?"金鑰可以讀,但沒有寫入權限:請確認 Contents 是 Read and write。":"金鑰已儲存,可以使用。"}).catch(function(e){m.textContent=ghErr(e)});
+};
+$("wlTokClear").onclick=function(){try{localStorage.removeItem(GH.tokKey)}catch(e){}$("wlTokMsg").textContent="已清除金鑰。"};
+$("wlBox").addEventListener("toggle",function(){if(this.open)wlLoad()});
+if(IS_PAGES)$("wlBox").hidden=false;
 
 load();fixState();syncMethod();
 if(state.regime&&state.regime.label)$("gReg").value=state.regime.label;

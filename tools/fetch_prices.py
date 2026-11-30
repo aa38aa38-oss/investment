@@ -9,7 +9,7 @@
 某檔抓取失敗時,保留它原有的舊資料,結束時以非 0 狀態碼提醒。
 資料來源是 Yahoo Finance 的非官方介面,可能改版或限流,請勿用於商業用途。
 """
-import argparse, datetime as dt, json, os, sys, time, urllib.request
+import argparse, datetime as dt, json, os, re, sys, time, urllib.request
 
 SOURCE = "Yahoo Finance chart API (非官方,僅供個人研究)"
 
@@ -64,6 +64,9 @@ def main():
         wanted += [(s, r["name"]) for s, r in old.items() if s not in {w[0] for w in wanted}]
     rows, failed = [], []
     for n, (sym, name) in enumerate(wanted):
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.\-]{0,14}", sym):
+            print(f"略過不合法的代號: {sym!r}", file=sys.stderr); failed.append(sym)
+            continue
         if n:
             time.sleep(1)
         fn = sym.replace(".", "_") + ".json"
