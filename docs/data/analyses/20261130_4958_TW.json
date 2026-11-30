@@ -1,0 +1,312 @@
+{
+ "id": "20261130_4958_TW",
+ "sym": "4958.TW",
+ "name": "臻鼎-KY",
+ "market": "TW",
+ "currency": "TWD",
+ "date": "2026-11-30",
+ "createdAt": "2026-11-30T23:55:12+00:00",
+ "priceAsOf": "2026-11-30",
+ "price": 381.0,
+ "focus": [],
+ "trend": {
+  "close": 381.0,
+  "m20": 385.62,
+  "m60": 475.32,
+  "newHigh": false,
+  "higherHigh": false,
+  "higherLow": false,
+  "breakout": false,
+  "above20": false,
+  "above60": false,
+  "ma20gt60": false,
+  "pass_": false,
+  "d20": -1.2,
+  "d60": -19.8,
+  "fromHigh52": -42.2,
+  "swingHighs": [
+   [
+    "2026-10-08",
+    613.0
+   ],
+   [
+    "2026-10-22",
+    614.0
+   ],
+   [
+    "2026-11-12",
+    466.5
+   ]
+  ],
+  "swingLows": [
+   [
+    "2026-10-15",
+    518.0
+   ],
+   [
+    "2026-11-06",
+    355.0
+   ],
+   [
+    "2026-11-23",
+    290.0
+   ]
+  ]
+ },
+ "technical": {
+  "score": 23,
+  "parts": [
+   {
+    "k": "trend",
+    "label": "多頭排列",
+    "pts": 0,
+    "max": 25,
+    "note": "多頭排列不完整"
+   },
+   {
+    "k": "contraction",
+    "label": "回檔幅度逐次收縮",
+    "pts": 8,
+    "max": 25,
+    "note": "最近回檔深度(%):[18.8, 15.5, 42.2, 37.8],沒有逐次收縮"
+   },
+   {
+    "k": "tight",
+    "label": "最近一次回檔夠緊",
+    "pts": 0,
+    "max": 15,
+    "note": "最近一次回檔 37.8%"
+   },
+   {
+    "k": "pivot",
+    "label": "接近前高(樞紐)",
+    "pts": 0,
+    "max": 15,
+    "note": "距最近波段高點 466.5 還有 18.3%"
+   },
+   {
+    "k": "volume",
+    "label": "成交量萎縮(整理期量縮)",
+    "pts": 5,
+    "max": 10,
+    "note": "近 10 日均量 / 近 50 日均量 = 0.74"
+   },
+   {
+    "k": "extended",
+    "label": "沒有離 20MA 太遠",
+    "pts": 10,
+    "max": 10,
+    "note": "收盤高於 20MA -1.2%"
+   }
+  ],
+  "kind": "heuristic",
+  "note": "這是程式的簡化啟發式分數,不是你訓練的 VCP 圖表判斷。兩者不同時,以你的判斷為準。"
+ },
+ "fundamentals": {
+  "score": 78.1,
+  "filled": 7,
+  "items": [
+   {
+    "k": "biz",
+    "label": "主要業務與產業地位",
+    "weight": 10,
+    "score": 80,
+    "evidence": "證交所公司資料:臻鼎科技控股(開曼註冊),2011 年上市,產業別為電子零組件,實收資本額約新台幣 113.55 億元。公司說產品涵蓋 AI 伺服器、光模組與 IC 載板用的 PCB。我沒有查到市占率或同業排名,所以不給更高分。",
+    "sources": [
+     {
+      "title": "證交所開放資料:上市公司基本資料",
+      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
+      "date": "2026-11-30"
+     },
+     {
+      "title": "IPC/iConnect007:Zhen Ding reports record 3Q26 revenue and gross margin",
+      "url": "https://iconnect007.com/article/152327/zhen-ding-reports-record-3q26-revenue-and-gross-margin/152324/flex",
+      "date": "2026-11"
+     }
+    ]
+   },
+   {
+    "k": "ind",
+    "label": "產業趨勢",
+    "weight": 15,
+    "score": 82,
+    "evidence": "AI 伺服器、光模組、IC 載板相關營收 2026 前三季已超過 2025 全年,年增 152%(公司說法);但我沒有查到整個 PCB 產業的供需與景氣位置資料。",
+    "sources": [
+     {
+      "title": "IPC/iConnect007:Zhen Ding reports record 3Q26 revenue and gross margin",
+      "url": "https://iconnect007.com/article/152327/zhen-ding-reports-record-3q26-revenue-and-gross-margin/152324/flex",
+      "date": "2026-11"
+     }
+    ]
+   },
+   {
+    "k": "prod",
+    "label": "熱門產品",
+    "weight": 10,
+    "score": 82,
+    "evidence": "公司稱其 mSAP 技術讓 1.6T 光模組 PCB 的良率明顯高於同業(公司自己的說法,未獨立驗證);伺服器、光模組、IC 載板是目前主要成長產品。",
+    "sources": [
+     {
+      "title": "IPC/iConnect007:Zhen Ding reports record 3Q26 revenue and gross margin",
+      "url": "https://iconnect007.com/article/152327/zhen-ding-reports-record-3q26-revenue-and-gross-margin/152324/flex",
+      "date": "2026-11"
+     }
+    ]
+   },
+   {
+    "k": "theme",
+    "label": "熱門題材",
+    "weight": 10,
+    "score": 85,
+    "evidence": "題材是 AI 伺服器與 1.6T 光模組,公司預期 2027 年光模組、AI 伺服器、IC 載板持續快速成長。",
+    "sources": [
+     {
+      "title": "IPC/iConnect007:Zhen Ding reports record 3Q26 revenue and gross margin",
+      "url": "https://iconnect007.com/article/152327/zhen-ding-reports-record-3q26-revenue-and-gross-margin/152324/flex",
+      "date": "2026-11"
+     }
+    ]
+   },
+   {
+    "k": "growth",
+    "label": "業績成長",
+    "weight": 20,
+    "score": 88,
+    "evidence": "官方:2026 年 10 月營收 271.97 億元,年增 39.99%、月增 3.18%;1 到 10 月累計 1,809.80 億元,年增 24.75%。前三季累計營收 1,537.83 億元、毛利率 24.65%、營業利益率 9.74%、稅後淨利 126.9 億元(含非控制權益 43.77 億元)、每股盈餘 7.66 元。第三季單季營收 646.24 億元(年增 36.4%)、毛利率 27.7% 創高(公司公告,經媒體轉述)。",
+    "sources": [
+     {
+      "title": "證交所開放資料:每月營業收入彙總表",
+      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+      "date": "2026-11-17"
+     },
+     {
+      "title": "證交所開放資料:綜合損益表(一般業)",
+      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+      "date": "2026-12-01"
+     },
+     {
+      "title": "證交所開放資料:營益分析",
+      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap17_L",
+      "date": "2026-12-01"
+     }
+    ]
+   },
+   {
+    "k": "drv",
+    "label": "未來成長動能",
+    "weight": 20,
+    "score": 80,
+    "evidence": "公司預期第四季是全年營收最高的一季;2026 年資本支出超過新台幣 800 億元,新產能逐步開出;並加速 mSAP 擴產。這些是管理層說法,資本支出龐大也代表折舊與現金流壓力(我的推論,沒有查現金流量表)。",
+    "sources": [
+     {
+      "title": "IPC/iConnect007:Zhen Ding reports record 3Q26 revenue and gross margin",
+      "url": "https://iconnect007.com/article/152327/zhen-ding-reports-record-3q26-revenue-and-gross-margin/152324/flex",
+      "date": "2026-11"
+     }
+    ]
+   },
+   {
+    "k": "buy",
+    "label": "市場買單(資金與預期)",
+    "weight": 15,
+    "score": 50,
+    "evidence": "目前市場不買單:收盤 381 元(2026-11-30),比 52 週高點 659 元低 42%,20 個交易日前約 487 元(−22%),60 個交易日前約 535 元;證交所本益比 37.61 倍(近四季)。分析師方面,S&P Global 9 位分析師共識為強力買進、平均目標價 640(2026-08-05),Investing.com 平均目標價 714(8 月財報後),但這些目標價偏舊,當時股價較高,現況可能已調整。價格數字已用 K 線資料核對。",
+    "sources": [
+     {
+      "title": "證交所開放資料:本益比、殖利率及股價淨值比",
+      "url": "https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL",
+      "date": "2026-11-30"
+     },
+     {
+      "title": "StockAnalysis:臻鼎 4958 預測",
+      "url": "https://stockanalysis.com/quote/tpe/4958/forecast/",
+      "date": "2026-08-05"
+     },
+     {
+      "title": "Investing.com:臻鼎共識預估",
+      "url": "https://www.investing.com/equities/zhen-ding-consensus-estimates",
+      "date": ""
+     }
+    ]
+   }
+  ]
+ },
+ "eps": {
+  "T": 2026,
+  "basis": "日曆年度(12 月結帳),新台幣,每股稅後盈餘(歸屬母公司);法人預估,非單一共識",
+  "e0": 12.48,
+  "e1": 22.7,
+  "e2": null,
+  "notes": "e0=2026 年 12.48 元、e1=2027 年 22.7 元,來自同一份官股金控旗下投顧預估(搜尋結果摘要,未標明確切日期)。另有本土投顧預估 2027 年 22.9 元(目標價 640 元、28 倍本益比),StockAnalysis 引用 S&P Global 的 9 位分析師平均,2027 年(推測,頁面未標年度)23.82 元,三者接近。2026 年採 12.48 的原因:證交所官方資料顯示 2026 前三季每股盈餘已是 7.66 元,若全年 15.09,第四季要賺 7.43 元,看起來不太可能(我的推論);12.48 則需要第四季約 4.8 元,較合理。找不到 2028 年的預估,e2 設為 null,PEG 因此改用 T+1 年 YoY(2027 對 2026)。若 2026 年改用 15.09,成長率只剩約 50%,PEG 約 0.3,仍在合理範圍。",
+  "sources": [
+   {
+    "title": "經濟日報:AI 高階應用動能強勁 法人調升臻鼎獲利預估值及目標值",
+    "url": "https://money.udn.com/money/amp/story/5607/9825729",
+    "date": ""
+   },
+   {
+    "title": "工商時報:臻鼎相關報導",
+    "url": "https://www.ctee.com.tw/news/20260514701094-430201",
+    "date": "2026-05-14"
+   },
+   {
+    "title": "StockAnalysis:臻鼎 4958 預測(S&P Global 分析師,2026-08-05 快照)",
+    "url": "https://stockanalysis.com/quote/tpe/4958/forecast/",
+    "date": "2026-08-05"
+   },
+   {
+    "title": "uanalyze:臻鼎-KY 法人上修目標價",
+    "url": "https://uanalyze.com.tw/articles/7433656743",
+    "date": ""
+   }
+  ]
+ },
+ "valuation": {
+  "status": "pass",
+  "lines": [
+   "下一年(2027)PE = 381.0 ÷ 22.7 = 16.78 倍",
+   "註:沒有 T+2 年 EPS,改用 T+1 年 YoY = 22.7 ÷ 12.48 − 1 = 81.9%",
+   "PEG = PE ÷ 成長率(%)= 16.78 ÷ 81.9 = 0.2"
+  ],
+  "pe": 16.78,
+  "peg": 0.2,
+  "growth": 0.8189,
+  "basis": "T+1 年 YoY(因為沒有 T+2 年預估,改用此項)"
+ },
+ "verdict": {
+  "code": "NO_LONG",
+  "label": "不做多:不是多頭趨勢",
+  "reasons": [
+   "趨勢閘門未通過:沒有一波比一波高、股價在 20MA 之下、股價在 60MA 之下、20MA 在 60MA 之下。基本面再高也不做多。"
+  ]
+ },
+ "thresholds": {
+  "fundFloor": 60,
+  "fundGood": 70,
+  "techBuy": 75,
+  "techWatch": 55,
+  "pegPass": 1.5,
+  "pegWarn": 2
+ },
+ "summary": "臻鼎-KY(PCB 大廠)業績與動能很強:官方資料顯示 10 月營收 271.97 億元、年增 40.0%,前三季累計營收 1,537.83 億元,第三季營收 646.24 億元年增 36.4%、毛利率 27.7% 創高;公司說 AI 伺服器、光模組、IC 載板營收前三季年增 152%,2027 年預期續強。法人預估 2026/2027 年 EPS 約 12.48/22.7 元,以收盤 381 元計,下一年(2027)本益比約 16.8 倍,EPS 年增約 82%,PEG 約 0.2,評價看起來不貴。但股價從 52 週高點 659 元跌到 381 元(−42%),最近 20 個交易日跌約 22%,K 線仍是空頭排列,所以趨勢閘門沒過,結論是不做多。這個結果的意思是公司面強、但現在不是做多的時機,可放進觀察名單等趨勢轉多。注意:EPS 預估來源互相衝突,且我查不到 11 月股價下跌的原因,詳見下方。",
+ "risks": [
+  "趨勢轉空:股價距 52 週高點 −42%、20 個交易日跌約 22%,在 20MA、60MA 之下。",
+  "2026 年資本支出超過 800 億元,對照前三季稅後淨利 126.9 億元,折舊與現金流壓力大(我的推論,未查現金流量表與負債)。",
+  "非控制權益占前三季稅後淨利約 34.5%(43.77 / 126.9 億元),歸屬母公司的 EPS 低於整體獲利看起來的水準。",
+  "獲利預估高度依賴 AI 伺服器、光模組的成長故事,若客戶需求或規格不如預期,預估可能下修。(我的推論)"
+ ],
+ "unknowns": [
+  "查不到 2026 年 11 月股價下跌的原因,也沒有找到最新的法人買賣超資料。",
+  "找不到 2028 年的 EPS 預估。",
+  "EPS 預估與目標價的來源日期多數不明,無法確認哪個最新。2026 年共識到底是 12.48 還是約 15 元,我只能用官方前三季 EPS 7.66 做合理性推論。",
+  "沒有查資產負債表、現金流量表、同業(例如欣興、台郡)比較,也沒有第四季財報前的最新法說資訊。",
+  "各目標價與 EPS 預估來自搜尋結果摘要,我沒能開啟券商原始報告核對。"
+ ],
+ "conflicts": [
+  "2026 年 EPS:12.48(官股金控旗下投顧)、約 14.3(5 月 經濟日報:法人估今年上看)、15.09(S&P Global 平均,2026-08-05,範圍 13.25 到 16.92)。本報告採用 12.48,理由見 EPS 備註。",
+  "2027 年 EPS:22.7、22.9、23.82(年度為推測)、舊資料 16.8(4 月)。三個較新的數字接近,採用 22.7。",
+  "目標價:640(S&P Global 平均,8/5)、714(Investing.com 平均)、美系外資 925(8 月報導)、日系外資 510(較舊)。差距很大,不能當作單一依據。"
+ ],
+ "sources": [],
+ "disclaimer": "依你的規則與網路公開資料產生,不是投資建議,也不保證獲利。資料可能過期或有誤,請自行核對來源。"
+}
