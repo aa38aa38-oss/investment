@@ -1,0 +1,305 @@
+{
+ "id": "20261130_AVGO",
+ "sym": "AVGO",
+ "name": "博通 Broadcom",
+ "market": "US",
+ "currency": "USD",
+ "date": "2026-11-30",
+ "createdAt": "2026-11-30T23:16:39+00:00",
+ "priceAsOf": "2026-11-27",
+ "price": 312.34,
+ "focus": [],
+ "trend": {
+  "close": 312.34,
+  "m20": 325.36,
+  "m60": 342.24,
+  "newHigh": true,
+  "higherHigh": true,
+  "higherLow": false,
+  "breakout": false,
+  "above20": false,
+  "above60": false,
+  "ma20gt60": false,
+  "pass_": false,
+  "d20": -4.0,
+  "d60": -8.7,
+  "fromHigh52": -36.9,
+  "swingHighs": [
+   [
+    "2026-10-06",
+    380.84
+   ],
+   [
+    "2026-10-28",
+    352.4
+   ],
+   [
+    "2026-11-12",
+    369.82
+   ]
+  ],
+  "swingLows": [
+   [
+    "2026-09-16",
+    335.81
+   ],
+   [
+    "2026-10-01",
+    343.29
+   ],
+   [
+    "2026-11-06",
+    289.77
+   ]
+  ]
+ },
+ "technical": {
+  "score": 18,
+  "parts": [
+   {
+    "k": "trend",
+    "label": "多頭排列",
+    "pts": 0,
+    "max": 25,
+    "note": "多頭排列不完整"
+   },
+   {
+    "k": "contraction",
+    "label": "回檔幅度逐次收縮",
+    "pts": 8,
+    "max": 25,
+    "note": "最近回檔深度(%):[19.1, 10.8, 6.3, 23.9],沒有逐次收縮"
+   },
+   {
+    "k": "tight",
+    "label": "最近一次回檔夠緊",
+    "pts": 0,
+    "max": 15,
+    "note": "最近一次回檔 23.9%"
+   },
+   {
+    "k": "pivot",
+    "label": "接近前高(樞紐)",
+    "pts": 0,
+    "max": 15,
+    "note": "距最近波段高點 369.82 還有 15.5%"
+   },
+   {
+    "k": "volume",
+    "label": "成交量萎縮(整理期量縮)",
+    "pts": 0,
+    "max": 10,
+    "note": "近 10 日均量 / 近 50 日均量 = 1.22"
+   },
+   {
+    "k": "extended",
+    "label": "沒有離 20MA 太遠",
+    "pts": 10,
+    "max": 10,
+    "note": "收盤高於 20MA -4.0%"
+   }
+  ],
+  "kind": "heuristic",
+  "note": "這是程式的簡化啟發式分數,不是你訓練的 VCP 圖表判斷。兩者不同時,以你的判斷為準。"
+ },
+ "fundamentals": {
+  "score": 83.4,
+  "filled": 7,
+  "items": [
+   {
+    "k": "biz",
+    "label": "主要業務與產業地位",
+    "weight": 10,
+    "score": 88,
+    "evidence": "全球領先的客製化 AI 晶片(XPU)、網通晶片與基礎架構軟體廠商;Q3 FY2026 半導體解決方案營收約 208 億美元(年增 127%),XPU 約占 AI 營收 73%,第四季軟體營收預期約 87 億美元。(來自搜尋結果摘要,未核對原始財報)",
+    "sources": [
+     {
+      "title": "Broadcom 投資人關係:Q3 FY2026 財報新聞稿",
+      "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-third-quarter-fiscal-year-2026-financial",
+      "date": "2026-09"
+     },
+     {
+      "title": "DatacenterDynamics:Broadcom slams AI silicon-fueled Q3",
+      "url": "https://www.datacenterdynamics.com/en/news/broadcom-slams-ai-silicon-fueled-q3-promises-double-double-on-the-way/",
+      "date": "2026-09"
+     }
+    ]
+   },
+   {
+    "k": "ind",
+    "label": "產業趨勢",
+    "weight": 15,
+    "score": 85,
+    "evidence": "產業是 AI 基礎建設(客製化晶片與資料中心網路),需求強勁:Q3 AI 半導體營收約 167 億美元、年增 221%、季增 54%。風險是這個產業依賴客戶的資本支出,景氣循環與客戶集中度是常見疑慮(這點是我的推論,不是來源的說法)。",
+    "sources": [
+     {
+      "title": "Zacks:AVGO Q3 earnings beat estimates",
+      "url": "https://www.zacks.com/stock/news/2984737/avgo-q3-earnings-beat-estimates-revenues-rise-on-strong-ai-demand",
+      "date": "2026-09"
+     }
+    ]
+   },
+   {
+    "k": "prod",
+    "label": "熱門產品",
+    "weight": 10,
+    "score": 88,
+    "evidence": "熱門產品是客製化 AI 加速器(XPU)與 AI 網通;XPU 出貨量年增超過 3.5 倍,占 AI 營收約 73%。",
+    "sources": [
+     {
+      "title": "DatacenterDynamics:Broadcom slams AI silicon-fueled Q3",
+      "url": "https://www.datacenterdynamics.com/en/news/broadcom-slams-ai-silicon-fueled-q3-promises-double-double-on-the-way/",
+      "date": "2026-09"
+     }
+    ]
+   },
+   {
+    "k": "theme",
+    "label": "熱門題材",
+    "weight": 10,
+    "score": 88,
+    "evidence": "題材是 AI 客製化晶片;有報導指 Google、Anthropic、OpenAI 等客戶支撐 Broadcom 到 2028 年的營收(僅看到文章標題,內文未核對)。",
+    "sources": [
+     {
+      "title": "TIKR:Google, Anthropic and OpenAI just locked in Broadcom's earnings through 2028",
+      "url": "https://www.tikr.com/blog/google-anthropic-and-openai-just-locked-in-broadcoms-q3-earnings-through-2028",
+      "date": ""
+     }
+    ]
+   },
+   {
+    "k": "growth",
+    "label": "業績成長",
+    "weight": 20,
+    "score": 95,
+    "evidence": "Q3 FY2026 營收約 296 億美元、年增 86%;非 GAAP EPS 3.32 美元,高於共識 3.22 美元;FY2026 AI 營收預期約 580 億美元(年增 186%)。",
+    "sources": [
+     {
+      "title": "Zacks:AVGO Q3 earnings beat estimates",
+      "url": "https://www.zacks.com/stock/news/2984737/avgo-q3-earnings-beat-estimates-revenues-rise-on-strong-ai-demand",
+      "date": "2026-09"
+     },
+     {
+      "title": "Broadcom 投資人關係:Q3 FY2026 財報新聞稿",
+      "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-third-quarter-fiscal-year-2026-financial",
+      "date": "2026-09"
+     }
+    ]
+   },
+   {
+    "k": "drv",
+    "label": "未來成長動能",
+    "weight": 20,
+    "score": 85,
+    "evidence": "管理層指引 Q4 營收約 348 億美元(AI 半導體約 217 億、營業利益率約 66%),並說已確保 FY2027 AI 營收約 1,150 億美元的供給。這些是管理層目標,不是已實現數字。",
+    "sources": [
+     {
+      "title": "Nasdaq:Broadcom Q3 earnings call highlights",
+      "url": "https://www.nasdaq.com/articles/broadcom-q3-earnings-call-highlights",
+      "date": "2026-09"
+     }
+    ]
+   },
+   {
+    "k": "buy",
+    "label": "市場買單(資金與預期)",
+    "weight": 15,
+    "score": 55,
+    "evidence": "市場目前不買單:股價從 6/2 高點 481.57 跌到 312.34(−35%),11/5 單日跌 10.4% 並創一年低收盤 291.53;11/13 Redburn 降評為中立、目標價由 595 降到 398。但也有分析師維持高目標價(Jefferies 550、Wells Fargo 545,時間較早),且有報導稱 41 位分析師中 32 位建議強力買進(日期不明)。收盤價已用 K 線資料核對。",
+    "sources": [
+     {
+      "title": "Motley Fool:Why Broadcom stock dove today",
+      "url": "https://fool.com/investing/2026/11/13/why-broadcom-stock-dove-today",
+      "date": "2026-11-13"
+     },
+     {
+      "title": "TIKR:Broadcom sinks 7% as Rothschild Redburn downgrade",
+      "url": "https://www.tikr.com/ja/blog/broadcom-sinks-7-as-rothschild-redburn-downgrade-slashes-target-to-398-unlikely-to-occur-quickly",
+      "date": "2026-11-13"
+     },
+     {
+      "title": "Trefis:What just happened to Broadcom stock",
+      "url": "https://www.trefis.com/stock/avgo/articles/623354/what-just-happened-to-broadcom-stock/2026-11-06",
+      "date": "2026-11-06"
+     }
+    ]
+   }
+  ]
+ },
+ "eps": {
+  "T": 2026,
+  "basis": "會計年度(FY,10 月結帳),美元,非 GAAP 共識",
+  "e0": 11.81,
+  "e1": 19.38,
+  "e2": null,
+  "notes": "e0=FY2026 共識 11.81(57 位分析師,記錄日 2026-10-24,搜尋結果摘要);e1=FY2027 共識 19.38(2026-10-02 的 24/7 Wall St. 文章引用,較新,但和其他來源不一致,見資料衝突);e2=FY2028 找不到分析師共識,只有執行長 Hock Tan 說 FY2028 EPS 將『大幅超過 30 美元』,這是管理層目標、不是共識,所以不採用,e2 設為 null,PEG 改用 T+1 年 YoY。若 FY2027 改用 Barchart 的平均 15.35,下一年 PE 約 20.3 倍、YoY 約 30%、PEG 約 0.68,仍在合理範圍。",
+  "sources": [
+   {
+    "title": "24/7 Wall St.:Prediction: Broadcom Stock Could Be Much Higher by 2027",
+    "url": "https://247wallst.com/investing/2026/10/02/prediction-broadcom-stock-could-be-much-higher-by-2027/",
+    "date": "2026-10-02"
+   },
+   {
+    "title": "YCharts:AVGO EPS 預估",
+    "url": "https://ycharts.com/companies/AVGO/eps_est_0y",
+    "date": "2026-10-24"
+   },
+   {
+    "title": "Barchart:AVGO earnings estimates",
+    "url": "https://www.barchart.com/stocks/quotes/AVGO/earnings-estimates",
+    "date": ""
+   },
+   {
+    "title": "Yahoo Finance:AVGO analysis",
+    "url": "https://finance.yahoo.com/quote/AVGO/analysis",
+    "date": ""
+   }
+  ]
+ },
+ "valuation": {
+  "status": "pass",
+  "lines": [
+   "下一年(2027)PE = 312.34 ÷ 19.38 = 16.12 倍",
+   "註:沒有 T+2 年 EPS,改用 T+1 年 YoY = 19.38 ÷ 11.81 − 1 = 64.1%",
+   "PEG = PE ÷ 成長率(%)= 16.12 ÷ 64.1 = 0.25"
+  ],
+  "pe": 16.12,
+  "peg": 0.25,
+  "growth": 0.641,
+  "basis": "T+1 年 YoY(因為沒有 T+2 年預估,改用此項)"
+ },
+ "verdict": {
+  "code": "NO_LONG",
+  "label": "不做多:不是多頭趨勢",
+  "reasons": [
+   "趨勢閘門未通過:股價在 20MA 之下、股價在 60MA 之下、20MA 在 60MA 之下。基本面再高也不做多。"
+  ]
+ },
+ "thresholds": {
+  "fundFloor": 60,
+  "fundGood": 70,
+  "techBuy": 75,
+  "techWatch": 55,
+  "pegPass": 1.5,
+  "pegWarn": 2
+ },
+ "summary": "博通的基本面很強:2026 會計年度第三季(截至 8/2)營收約 296 億美元、年增 86%,AI 半導體營收約 167 億美元、年增 221%,管理層預期第四季營收約 348 億美元,並說 FY2027 AI 營收約 1,150 億美元。市場對 FY2027 EPS 的預估約 19.4 美元(來源間有衝突),以 312.34 美元計,下一年 PE 約 16 倍、PEG 遠低於 1,評價看起來不貴。但股價從 6/2 的 481.57 高點跌到 312.34(−35%),11/5 還創一年低收盤 291.53,K 線是明確的空頭排列,所以趨勢閘門沒過。這個結果的意思是「好公司但現在不是做多的時機」,可以放進觀察名單,等趨勢轉多。注意:本報告的財報數字來自搜尋結果的摘要,我沒能開啟原始財報(SEC、公司投資人網站)核對。",
+ "risks": [
+  "趨勢是空頭排列(股價在 20MA、60MA 之下),近期有 Redburn 降評等賣壓。",
+  "獲利預估高度依賴管理層對 FY2027 AI 營收的指引,若客戶資本支出放緩,EPS 預估可能下修。(我的推論)",
+  "FY2026 第四季財報預計 2026 年 12 月公布,是近期的事件風險。"
+ ],
+ "unknowns": [
+  "沒能開啟原始財報(SEC 8-K、公司投資人網站),財報數字都來自搜尋結果的摘要,因為這個環境的網路沒有放行那些網站。",
+  "找不到 FY2028 的分析師共識 EPS,只有管理層目標。",
+  "各 EPS 預估來源的日期與分析師名單不一致,無法確認哪一個最即時。",
+  "11 月股價下跌的確切原因,搜尋摘要自己也說無法逐項確認。"
+ ],
+ "conflicts": [
+  "FY2027 EPS:24/7 Wall St.(2026-10-02)引用共識 19.38;Barchart 平均 15.35(15 位分析師、最高 19.34,日期不明);Yahoo 14.52(日期不明);另有舊資料 16.32。本報告採用 19.38。",
+  "FY2026 EPS:YCharts 記錄 11.81(2026-10-24);較早的快照為 9.95、10.24、11.35。本報告採用 11.81。",
+  "有一篇轉載文章把 FY2027 的 1,150 億美元稱為 AI『網通』營收,公司原文與其他報導稱為 AI 半導體總營收,應是轉載的錯誤。"
+ ],
+ "sources": [],
+ "disclaimer": "依你的規則與網路公開資料產生,不是投資建議,也不保證獲利。資料可能過期或有誤,請自行核對來源。"
+}

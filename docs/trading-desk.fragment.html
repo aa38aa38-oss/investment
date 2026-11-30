@@ -175,6 +175,10 @@ pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono)
     <div id="kVerdict"></div>
     <div class="row"><button class="primary" id="kSave">存成分析紀錄</button><button id="kUpdate" hidden>更新這筆紀錄</button><button id="kNew">清空,重新開始</button><span id="kMsg" class="mini" role="status"></span></div>
 
+    <h3>AI 分析報告 <span class="mini">在 Claude 對話裡輸入代號,Claude 上網查資料後產生,存在 GitHub</span></h3>
+    <div id="arList"></div>
+    <div id="arView"></div>
+
     <h3>分析紀錄</h3>
     <div class="grid">
       <label>股票<select id="hSym"><option value="">全部</option></select></label>
@@ -1092,6 +1096,56 @@ $("bkCopy").onclick=function(){var ta=$("bkText");if(!ta.value)ta.value=JSON.str
 $("bkImport").onclick=function(){try{var o=JSON.parse($("bkText").value);if(!o||!Array.isArray(o.theses))throw 0;state.theses=o.theses;state.signals=Array.isArray(o.signals)?o.signals:[];if(Array.isArray(o.analyses)){state.analyses=o.analyses;state.analyses.forEach(putAnalysis)}if(o.settings)state.settings=o.settings;save();renderAll();$("bkMsg").textContent="已匯入 "+o.theses.length+" 個想法、"+state.signals.length+" 個訊號、"+state.analyses.length+" 筆個股分析。"}catch(e){$("bkMsg").textContent="這段文字不是有效的備份,請重新貼上匯出的內容。"}};
 $("bkClearEx").onclick=function(){state.theses=state.theses.filter(function(t){return !t.ex});state.signals=state.signals.filter(function(s){return !s.ex});save();$("bkMsg").textContent="已清除範例資料。"};
 
+/* ================= AI reports (written by Claude, stored as files in the repo) ================= */
+var reports=[];
+function safeUrl(u){return /^https:\/\//i.test(u||"")?u:""}
+function srcLinks(arr){return (arr||[]).map(function(s){var u=safeUrl(s.url);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">'+esc(s.title||u)+'</a>'+(s.date?' <span class="mini">('+esc(s.date)+')</span>':''):esc(s.title||"")}).join("、")}
+function loadReports(){
+  return fetch("data/analyses/index.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return []}).then(function(a){reports=a;renderReports()});
+}
+function renderReports(){
+  var el=$("arList");
+  if(!reports.length){el.innerHTML='<div class="empty">還沒有 AI 分析報告。到 Claude 對話裡輸入「分析 2330」或「分析 NVDA,我想看 AI 營收與毛利率」,報告完成後會出現在這裡。</div>';return}
+  el.innerHTML='<div class="tablewrap"><table style="min-width:620px"><thead><tr><th>日期</th><th>股票</th><th>基本面</th><th>技術面</th><th>PEG</th><th>結論</th><th></th></tr></thead><tbody>'+reports.map(function(r){var V=VERD[r.verdict]||["?",""];
+    return '<tr><td>'+esc(r.date)+'</td><td><b>'+esc(r.sym)+'</b> <span class="mini">'+esc(r.name)+'</span></td><td>'+(isF(r.fund)?r.fund:"-")+'</td><td>'+(isF(r.tech)?r.tech:"-")+'</td><td>'+(isF(r.peg)?r.peg:"-")+'</td><td><span class="badge '+V[1]+'">'+esc(r.label||V[0])+'</span></td><td><button class="small" data-ar="'+esc(r.id)+'">看報告</button></td></tr>'}).join("")+'</tbody></table></div>';
+}
+function viewReport(id){
+  fetch("data/analyses/"+encodeURIComponent(id)+".json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(r){
+    var V=VERD[r.verdict.code]||["?",""],tr=r.trend,tech=r.technical,val=r.valuation,fu=r.fundamentals,eps=r.eps;
+    var gate=tr?['一波比一波高','股價在 20MA 之上','股價在 60MA 之上','20MA 在 60MA 之上'].map(function(t,i){var ok=[tr.newHigh,tr.above20,tr.above60,tr.ma20gt60][i];return '<div class="ck">'+mark(ok)+'<span>'+t+'</span></div>'}).join("")+'<p class="mini">收盤 '+tr.close+',20MA '+tr.m20+'('+(tr.d20>=0?"+":"")+tr.d20+'%),60MA '+tr.m60+'('+(tr.d60>=0?"+":"")+tr.d60+'%),距近一年高點 '+tr.fromHigh52+'%</p>':'<p class="mini">K 線不足,無法判斷。</p>';
+    var fr=fu.items.map(function(i){return '<tr><td>'+esc(i.label)+'</td><td class="mini">'+i.weight+'%</td><td><b>'+(isF(i.score)?i.score:"查無資料")+'</b></td><td>'+esc(i.evidence||"")+'<div class="mini">'+srcLinks(i.sources)+'</div></td></tr>'}).join("");
+    var tp=tech?tech.parts.map(function(p){return '<tr><td>'+esc(p.label)+'</td><td>'+p.pts+' / '+p.max+'</td><td class="mini">'+esc(p.note)+'</td></tr>'}).join(""):"";
+    var h='<div class="verdict '+V[1]+'"><div class="vtitle">'+esc(r.name)+'('+esc(r.sym)+')· '+esc(r.verdict.label)+'</div><p class="mini">報告日 '+esc(r.date)+' · 股價 '+r.price+'(資料到 '+esc(r.priceAsOf)+')</p>'+
+      (r.focus&&r.focus.length?'<p class="mini"><b>你想看的重點:</b>'+r.focus.map(esc).join("、")+'</p>':'')+
+      (r.summary?'<p>'+esc(r.summary)+'</p>':'')+
+      '<ul class="reasons">'+r.verdict.reasons.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>'+
+      '<div class="step"><h3>① 趨勢閘門</h3>'+gate+'</div>'+
+      '<div class="step"><h3>② 評價閘門</h3><ul class="reasons">'+val.lines.map(function(l){return '<li class="mini">'+esc(l)+'</li>'}).join("")+'</ul><p class="mini">EPS 預估(T='+eps.T+'):T '+(eps.e0==null?"查無":eps.e0)+' / T+1 '+(eps.e1==null?"查無":eps.e1)+' / T+2 '+(eps.e2==null?"查無":eps.e2)+(eps.basis?' · '+esc(eps.basis):'')+'</p>'+(eps.notes?'<p class="mini">'+esc(eps.notes)+'</p>':'')+'<p class="mini">來源:'+srcLinks(eps.sources)+'</p>'+
+        ((r.conflicts&&r.conflicts.length)?'<p class="mini"><b>資料衝突:</b></p><ul class="reasons">'+r.conflicts.map(function(c){return '<li class="mini">'+esc(c)+'</li>'}).join("")+'</ul>':'')+'</div>'+
+      '<div class="step"><h3>③ 基本面 <span class="badge">'+(isF(fu.score)?fu.score+' / 100':'未完成')+'</span> <span class="mini">已填 '+fu.filled+'/7 項</span></h3><div class="tablewrap"><table style="min-width:560px"><thead><tr><th>項目</th><th>權重</th><th>分數</th><th>證據與來源</th></tr></thead><tbody>'+fr+'</tbody></table></div></div>'+
+      (tech?'<div class="step"><h3>④ 技術面 <span class="badge">'+(tech.override?tech.override.score+'(覆寫)':tech.score)+' / 100</span></h3><div class="tablewrap"><table style="min-width:480px"><thead><tr><th>項目</th><th>得分</th><th>說明</th></tr></thead><tbody>'+tp+'</tbody></table></div><p class="mini">'+esc(tech.note||"")+'</p>'+(tech.override?'<p class="mini"><b>覆寫原因:</b>'+esc(tech.override.note||"")+'(程式啟發式分數為 '+tech.score+')</p>':'')+'</div>':'')+
+      ((r.risks&&r.risks.length)?'<div class="step"><h3>風險</h3><ul class="reasons">'+r.risks.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'')+
+      ((r.unknowns&&r.unknowns.length)?'<div class="step"><h3>查不到或不確定的地方</h3><ul class="reasons">'+r.unknowns.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'')+
+      ((r.sources&&r.sources.length)?'<p class="mini"><b>其他來源:</b>'+srcLinks(r.sources)+'</p>':'')+
+      '<p class="mini">'+esc(r.disclaimer||"")+'</p>'+
+      '<div class="row"><button id="arSave" class="primary">存入我的分析紀錄</button><button id="arThesis">登記為想法</button><button id="arChart">看這檔的 K 線</button><button id="arClose">收起</button><span id="arMsg" class="mini" role="status"></span></div>';
+    $("arView").innerHTML=h;$("arView").scrollIntoView({block:"nearest"});
+    $("arClose").onclick=function(){$("arView").innerHTML=""};
+    $("arChart").onclick=function(){var s=idxList.filter(function(x){return x.sym.toUpperCase()===r.sym.toUpperCase()})[0];if(s){pickSym(s.sym).then(function(){window.scrollTo(0,0)})}else $("arMsg").textContent="這檔不在股票選單裡。"};
+    $("arSave").onclick=function(){
+      if(state.analyses.some(function(a){return a.reportId===r.id})){$("arMsg").textContent="這份報告已經存在「分析紀錄」裡了。";return}
+      var sub={};fu.items.forEach(function(i){sub[i.k]=isF(i.score)?i.score:null});var ts=tech?(tech.override?tech.override.score:tech.score):null;
+      var a={id:uid("an"),reportId:r.id,sym:r.sym,name:r.name,market:r.market,uploaded:false,asOf:r.priceAsOf,price:r.price,fund:{sub:sub,total:fu.score,direct:null,src:"AI 報告 "+r.id},
+        eps:{T:eps.T,e0:eps.e0,e1:eps.e1,e2:eps.e2,src:"AI 報告 "+r.id+(eps.basis?"("+eps.basis+")":"")},val:{pe:val.pe,peg:val.peg,growth:val.growth,basis:val.basis,status:val.status},
+        tech:{score:ts,note:(tech&&tech.note)||""},trend:{pass:tr?tr.pass_:null,why:"",override:"auto",overrideWhy:"",m20:tr?tr.m20:null,m60:tr?tr.m60:null,close:tr?tr.close:null},
+        verdict:r.verdict.code,verdictLabel:r.verdict.label,reasons:r.verdict.reasons,note:r.summary||"",ann:[],th:r.thresholds,date:r.date,createdAt:Date.now(),updatedAt:Date.now()};
+      state.analyses.unshift(a);save();putAnalysis(a);renderHistory();$("arMsg").textContent="已存入「分析紀錄」。"};
+    $("arThesis").onclick=function(){pendingLink={sym:r.sym,fund:fu.score,tech:tech?(tech.override?tech.override.score:tech.score):null,peg:val.peg,verdict:r.verdict.code,at:r.date};
+      $("tSym").value=r.sym.replace(/\.(TW|TWO)$/,"");$("tStmt").value=(r.summary||"").slice(0,300);location.hash="#thesis"};
+  }).catch(function(){$("arView").innerHTML='<p class="mini">讀不到這份報告。</p>'});
+}
+$("arList").addEventListener("click",function(ev){var id=ev.target.getAttribute&&ev.target.getAttribute("data-ar");if(id)viewReport(id)});
+
 /* ================= watchlist manager (GitHub Pages version only) ================= */
 var GH={owner:"aa38aa38-oss",repo:"investment",branch:"claude/brave-dirac-1xsomy",path:"watchlist.txt",tokKey:"tradingdesk.ghtoken",wf:"update-prices.yml"};
 var IS_PAGES=!(window.claude&&window.claude.use),wlTimer=null;
@@ -1178,6 +1232,6 @@ if(IS_PAGES)$("wlBox").hidden=false;
 load();fixState();syncMethod();
 if(state.regime&&state.regime.label)$("gReg").value=state.regime.label;
 $("bkClearEx").onclick=function(){state.theses=state.theses.filter(function(t){return !t.ex});state.signals=state.signals.filter(function(s){return !s.ex});save();renderAll();$("bkMsg").textContent="已清除範例資料。"};
-route();recompute();loadIndex().then(function(){renderHistory();initDb()});
+route();recompute();loadIndex().then(function(){renderHistory();initDb();loadReports()});
 })();
 </script>
