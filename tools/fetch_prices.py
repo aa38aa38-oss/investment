@@ -2,7 +2,7 @@
 """抓日 K(開高低收量)存成網頁用的資料檔。僅供個人研究。
 
 用法:
-  python3 tools/fetch_prices.py 3037.TW:欣興電子 AVGO:博通 --out web/data
+  python3 tools/fetch_prices.py 3037.TW:欣興電子 AVGO:博通 --out docs/data
   (台股上市 .TW、上櫃 .TWO,美股直接用代號。已存在的股票會被更新,其他保留。)
 資料來源是 Yahoo Finance 的非官方介面,可能改版或限流,請勿用於商業用途。
 """
@@ -25,7 +25,7 @@ def fetch(sym, rng):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("items", nargs="+", help="代號:顯示名稱,例如 3037.TW:欣興電子")
-    ap.add_argument("--out", default="web/data")
+    ap.add_argument("--out", default="docs/data")
     ap.add_argument("--range", default="2y")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
