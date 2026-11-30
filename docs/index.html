@@ -3,21 +3,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 /* Layout: a single-column working desk. Five tabs follow the order of a trade: breadth, size, gate, thesis, signal review. */
+/* Dark-only look by choice: every color is defined once on :root; there is no light variant. */
 :root{
-  --bg:#f3f5f6; --surface:#ffffff; --surface2:#e9eef0; --line:#d3dce0;
-  --fg:#16232a; --muted:#55666f; --accent:#0f6b73; --accent-fg:#ffffff;
-  --go:#17794a; --go-bg:#dff3e7; --warn:#946200; --warn-bg:#fbefcf; --stop:#b3261e; --stop-bg:#fadcd9;
+  --bg:#0b1115; --surface:#121c22; --surface2:#1a2830; --line:#273942;
+  --fg:#e4edf0; --muted:#97aab2; --accent:#4fc3cc; --accent-fg:#052327;
+  --go:#5fd39a; --go-bg:#123226; --warn:#f0c453; --warn-bg:#352c10; --stop:#ff8b82; --stop-bg:#3d1e1b;
   --font:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0f181c; --surface:#16242a; --surface2:#1d3038; --line:#2b424b;
-  --fg:#e6eef1; --muted:#9db0b8; --accent:#4fc3cc; --accent-fg:#06262a;
-  --go:#5fd39a; --go-bg:#15382a; --warn:#f0c453; --warn-bg:#3b3112; --stop:#ff8b82; --stop-bg:#42201d; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0f181c; --surface:#16242a; --surface2:#1d3038; --line:#2b424b;
-  --fg:#e6eef1; --muted:#9db0b8; --accent:#4fc3cc; --accent-fg:#06262a;
-  --go:#5fd39a; --go-bg:#15382a; --warn:#f0c453; --warn-bg:#3b3112; --stop:#ff8b82; --stop-bg:#42201d; color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6;
   padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
@@ -70,9 +64,7 @@ pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono)
 </style>
 <style>
 /* Chart tokens: candle colors follow the market convention chosen on the page; MA lines keep fixed hues. */
-:root{--k-red:#c62828;--k-green:#1b8a4c;--ma20:#c26a00;--ma60:#2f6fdb;--grid:#dde5e8}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--k-red:#ff6b6b;--k-green:#4fd18b;--ma20:#f0b44f;--ma60:#6aa5ff;--grid:#25393f}}
-:root[data-theme="dark"]{--k-red:#ff6b6b;--k-green:#4fd18b;--ma20:#f0b44f;--ma60:#6aa5ff;--grid:#25393f}
+:root{--k-red:#ff6b6b;--k-green:#4fd18b;--ma20:#f0b44f;--ma60:#6aa5ff;--grid:#1f323a}
 .chartbox{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
 #kc{display:block;width:100%;height:340px;cursor:crosshair;touch-action:pan-y}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
