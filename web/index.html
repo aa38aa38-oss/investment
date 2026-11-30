@@ -1,0 +1,1077 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}[hidden]{display:none!important}</style></head><body><title>交易紀律台</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: a single-column working desk. Five tabs follow the order of a trade: breadth, size, gate, thesis, signal review. */
+:root{
+  --bg:#f3f5f6; --surface:#ffffff; --surface2:#e9eef0; --line:#d3dce0;
+  --fg:#16232a; --muted:#55666f; --accent:#0f6b73; --accent-fg:#ffffff;
+  --go:#17794a; --go-bg:#dff3e7; --warn:#946200; --warn-bg:#fbefcf; --stop:#b3261e; --stop-bg:#fadcd9;
+  --font:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f181c; --surface:#16242a; --surface2:#1d3038; --line:#2b424b;
+  --fg:#e6eef1; --muted:#9db0b8; --accent:#4fc3cc; --accent-fg:#06262a;
+  --go:#5fd39a; --go-bg:#15382a; --warn:#f0c453; --warn-bg:#3b3112; --stop:#ff8b82; --stop-bg:#42201d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f181c; --surface:#16242a; --surface2:#1d3038; --line:#2b424b;
+  --fg:#e6eef1; --muted:#9db0b8; --accent:#4fc3cc; --accent-fg:#06262a;
+  --go:#5fd39a; --go-bg:#15382a; --warn:#f0c453; --warn-bg:#3b3112; --stop:#ff8b82; --stop-bg:#42201d; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:1.5rem;margin:0;letter-spacing:.02em;text-wrap:balance}
+h2{font-size:1.1rem;margin:0 0 4px}
+h3{font-size:.98rem;margin:0}
+p{margin:0}
+.sub{color:var(--muted);font-size:.9rem}
+.notice{border-left:3px solid var(--warn);background:var(--warn-bg);color:var(--fg);padding:8px 12px;font-size:.85rem;border-radius:0 6px 6px 0}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{padding:9px 14px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;font-weight:500;margin-bottom:-1px}
+nav a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section[hidden]{display:none}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
+input,select,textarea{font:inherit;font-family:var(--mono);font-size:.95rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;width:100%;box-sizing:border-box}
+textarea{font-family:var(--font);resize:vertical;min-height:64px}
+textarea.mono{font-family:var(--mono);font-size:.82rem}
+.chk{flex-direction:row;align-items:center;gap:8px;color:var(--fg);font-size:.95rem}
+.chk input{width:18px;height:18px;flex:none}
+button{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:6px;padding:8px 14px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button.small{padding:4px 10px;font-size:.85rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.result{border-radius:8px;padding:14px;background:var(--surface2);display:flex;flex-direction:column;gap:10px}
+.badge{display:inline-block;font-family:var(--mono);font-weight:600;padding:3px 12px;border-radius:999px;font-size:.88rem;background:var(--surface2);color:var(--fg)}
+.badge.go{background:var(--go-bg);color:var(--go)} .badge.warn{background:var(--warn-bg);color:var(--warn)} .badge.stop{background:var(--stop-bg);color:var(--stop)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kv div{display:flex;flex-direction:column;min-width:0}
+.kv span{font-size:.78rem;color:var(--muted)}
+.kv b{font-family:var(--mono);font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ul.reasons{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:2px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
+th{color:var(--muted);font-weight:500;font-size:.78rem}
+td input,td select{padding:5px 8px;font-size:.88rem}
+.pos{color:var(--go)} .neg{color:var(--stop)}
+.empty{color:var(--muted);padding:14px;border:1px dashed var(--line);border-radius:8px;text-align:center}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.card.ex{border-style:dashed}
+.bar{height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.mini{font-size:.82rem;color:var(--muted)}
+details>summary{cursor:pointer;color:var(--accent);font-weight:500}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:.8rem;background:var(--surface2);padding:10px;border-radius:6px}
+@media (prefers-reduced-motion:no-preference){button{transition:filter .15s}button:hover{filter:brightness(1.07)}}
+</style>
+<style>
+/* Chart tokens: candle colors follow the market convention chosen on the page; MA lines keep fixed hues. */
+:root{--k-red:#c62828;--k-green:#1b8a4c;--ma20:#c26a00;--ma60:#2f6fdb;--grid:#dde5e8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--k-red:#ff6b6b;--k-green:#4fd18b;--ma20:#f0b44f;--ma60:#6aa5ff;--grid:#25393f}}
+:root[data-theme="dark"]{--k-red:#ff6b6b;--k-green:#4fd18b;--ma20:#f0b44f;--ma60:#6aa5ff;--grid:#25393f}
+.chartbox{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
+#kc{display:block;width:100%;height:340px;cursor:crosshair;touch-action:pan-y}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.step{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.step>h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ck{display:flex;gap:8px;align-items:baseline;font-size:.9rem}
+.ck b{font-family:var(--mono)}
+.verdict{border:2px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--surface2)}
+.verdict.go{border-color:var(--go)} .verdict.warn{border-color:var(--warn)} .verdict.stop{border-color:var(--stop)}
+.vtitle{font-size:1.15rem;font-weight:700}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <div class="row"><h1>交易紀律台</h1><span id="cloud" class="badge warn" role="status">儲存:檢查中…</span></div>
+    <p class="sub">看市場環境、算部位、下單前過關、追蹤每個想法的生命週期、覆盤每個訊號。決定永遠由你做,這裡只幫你守規則。</p>
+    <p class="notice">教育與流程練習用途,不是投資建議,不會替你下單。資料只存在這個瀏覽器裡,換裝置或清除網站資料就會消失,請定期到「備份」匯出。計分規則移植自 tradermonty/claude-trading-skills(MIT)。</p>
+  </header>
+
+  <nav id="tabs" aria-label="功能">
+    <a href="#stock">① 個股分析</a><a href="#uptrend">② 大盤</a><a href="#size">③ 部位</a><a href="#gate">④ 過關</a><a href="#thesis">⑤ 想法與持倉</a><a href="#signals">⑥ 訊號覆盤</a><a href="#backup">備份</a>
+  </nav>
+
+  <!-- stock -->
+  <section id="stock" class="panel" hidden>
+    <div><h2>個股分析</h2>
+    <p class="sub">流程:看 K 線與趨勢 → 填 AI 給的基本面與技術面分數 → 填 EPS 預估算評價 → 得到結論 → 存成紀錄。先過「趨勢」和「評價」兩道關卡,才輪到分數決定要不要買。</p></div>
+    <div class="grid">
+      <label>股票<select id="kSym"></select></label>
+      <label>顯示根數<select id="kRange"><option value="60">60 日</option><option value="120" selected>120 日</option><option value="250">250 日</option><option value="99999">全部</option></select></label>
+      <label>漲跌顏色<select id="kColor"><option value="auto">依市場(台股紅漲、美股綠漲)</option><option value="tw">紅漲綠跌</option><option value="us">綠漲紅跌</option></select></label>
+      <label>用自己的 CSV(日期、開高低收)<input id="kUp" type="file" accept=".csv,text/csv,text/plain"></label>
+    </div>
+    <p id="kMeta" class="mini"></p>
+    <div class="chartbox"><canvas id="kc" role="img" aria-label="日 K 線圖,含 20 日與 60 日均線"></canvas></div>
+    <div class="legend"><span><i style="background:var(--ma20)"></i>20MA</span><span><i style="background:var(--ma60)"></i>60MA</span><span>◆ 你的標記</span><span id="kInfo">把滑鼠移到圖上看開高低收;點一下圖可以標記位置。</span></div>
+    <div class="row">
+      <span id="kPick" class="mini">尚未選取位置</span>
+      <select id="kAnnType" aria-label="標記類型"><option>VCP 收縮</option><option>突破點</option><option>買點</option><option>停損位</option><option>支撐</option><option>壓力</option><option>其他</option></select>
+      <input id="kAnnNote" type="text" placeholder="備註(選用)" style="max-width:260px" aria-label="標記備註">
+      <button id="kAnnAdd" class="small">加入標記</button>
+    </div>
+    <div id="kAnnList"></div>
+
+    <div class="step"><h3>① 趨勢閘門 <span class="mini">必須是多頭趨勢才考慮做多,由 K 線自動判斷</span></h3><div id="kTrend"></div>
+      <div class="grid"><label>人工覆寫<select id="kOv"><option value="auto">用自動判斷</option><option value="pass">我判斷是多頭(強制通過)</option><option value="fail">我判斷不是多頭(強制不通過)</option></select></label>
+      <label>覆寫原因(有覆寫時請寫)<input id="kOvWhy" type="text" style="font-family:var(--font)"></label></div></div>
+
+    <div class="step"><h3>② 評價閘門 <span class="mini">請 AI 找市場對這家公司的 EPS 預估</span></h3>
+      <div class="grid">
+        <label>T 年(當年)<input id="vT" type="number" step="1" value="2026"></label>
+        <label>股價(預設為最新收盤,可改)<input id="vPrice" type="number" step="any" min="0"></label>
+        <label>T 年 EPS<input id="vE0" type="number" step="any"></label>
+        <label>T+1 年 EPS<input id="vE1" type="number" step="any"></label>
+        <label>T+2 年 EPS<input id="vE2" type="number" step="any"></label>
+      </div>
+      <label>EPS 預估來源與日期(例如:彭博共識、2026-11-30)<input id="vSrc" type="text" style="font-family:var(--font)"></label>
+      <div id="kVal"></div></div>
+
+    <div class="step"><h3>③ 基本面分數 <span class="mini">每項 0 到 100,依權重加總成總分;也可只填總分</span></h3>
+      <div class="grid" id="kFund"></div>
+      <div class="grid"><label>或直接填總分(有填子項時以子項為準)<input id="fTotal" type="number" min="0" max="100" step="any"></label></div>
+      <div id="kFundOut"></div></div>
+
+    <div class="step"><h3>④ 技術面分數 <span class="mini">0 到 100,依你訓練的 AI 對 VCP 的判斷</span></h3>
+      <div class="grid"><label>技術面分數<input id="tScore" type="number" min="0" max="100" step="any"></label></div>
+      <label>技術面備註(例如 VCP 收縮次數、買點位置、離支撐多遠)<textarea id="tNote"></textarea></label></div>
+
+    <label>分析備註(AI 的重點、資料來源與日期,方便日後回顧)<textarea id="kNote"></textarea></label>
+    <details><summary>調整門檻(我的預設值,請依你的標準修改)</summary>
+      <div class="grid" style="margin-top:10px">
+        <label>基本面低於此分不碰<input id="thFloor" type="number" step="any"></label>
+        <label>基本面達此分算優良<input id="thGood" type="number" step="any"></label>
+        <label>技術面達此分可進場<input id="thBuy" type="number" step="any"></label>
+        <label>技術面達此分列入觀察<input id="thWatch" type="number" step="any"></label>
+        <label>PEG 不超過此值算合理<input id="thPass" type="number" step="any"></label>
+        <label>PEG 超過此值算過高<input id="thWarn" type="number" step="any"></label>
+      </div></details>
+    <div id="kVerdict"></div>
+    <div class="row"><button class="primary" id="kSave">存成分析紀錄</button><button id="kUpdate" hidden>更新這筆紀錄</button><button id="kNew">清空,重新開始</button><span id="kMsg" class="mini" role="status"></span></div>
+
+    <h3>分析紀錄</h3>
+    <div class="grid">
+      <label>股票<select id="hSym"><option value="">全部</option></select></label>
+      <label>結論<select id="hVer"><option value="">全部</option><option value="BUY">值得投資</option><option value="TRIAL">小部位試單</option><option value="WATCH">觀察池</option><option value="SKIP">先不進場</option><option value="NOT">不碰</option><option value="NO_LONG">不做多</option><option value="REVIEW">需人工確認</option></select></label>
+      <label>搜尋備註<input id="hQ" type="text" style="font-family:var(--font)"></label>
+    </div>
+    <div id="hList"></div>
+  </section>
+
+  <!-- ① uptrend -->
+  <section id="uptrend" class="panel" hidden>
+    <div><h2>上升趨勢分析(uptrend-analyzer)</h2>
+    <p class="sub">用 Monty 的 Uptrend Ratio Dashboard 資料,算出 0 到 100 的大盤健康分數與曝險建議。網頁無法自動下載 CSV,請貼上資料或手動填數字。公開 CSV:github.com/tradermonty/uptrend-dashboard 的 <code>uptrend_ratio_timeseries.csv</code> 與 <code>sector_summary.csv</code>。</p></div>
+    <details>
+      <summary>貼上 CSV 自動帶入(選用)</summary>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+        <label>sector_summary.csv 的內容<textarea id="uCsvSec" class="mono" placeholder="Sector,Ratio,10MA,Trend,Slope,Status&#10;Technology,0.41,0.40,Up,0.003,Overbought"></textarea></label>
+        <label>uptrend_ratio_timeseries.csv 的內容(只會用到 worksheet 為 all 的列)<textarea id="uCsvTs" class="mono" placeholder="worksheet,date,count,total,ratio,ma_10,slope,trend&#10;all,2026-11-27,...,...,0.31,0.30,0.002,up"></textarea></label>
+        <div class="row"><button id="uParse">解析並帶入下方欄位</button><span id="uParseMsg" class="mini" role="status"></span></div>
+      </div>
+    </details>
+    <h3>整體市場(all)</h3>
+    <div class="grid">
+      <label>Uptrend ratio (%)<input id="uRatio" type="number" step="any" min="0" max="100" value="31"></label>
+      <label>趨勢<select id="uTrend"><option value="up">up</option><option value="down">down</option></select></label>
+      <label>slope(10MA 的 1 日變化,如 0.003)<input id="uSlope" type="number" step="any" value="0.003"></label>
+    </div>
+    <div class="grid">
+      <label>近期 slope 序列(逗號分隔,舊→新,選用,用來算平滑與加速度)<textarea id="uSlopes" class="mono" style="min-height:48px" placeholder="0.001,0.002,0.003,..."></textarea></label>
+      <label>歷史 ratio 序列(逗號分隔,選用,用來算歷史百分位;可用 0.31 或 31)<textarea id="uHist" class="mono" style="min-height:48px" placeholder="0.12,0.18,0.25,..."></textarea></label>
+    </div>
+    <h3>11 個產業</h3>
+    <div class="tablewrap"><table><thead><tr><th>產業</th><th>Ratio (%)</th><th>趨勢</th><th>Slope</th></tr></thead><tbody id="uSectors"></tbody></table></div>
+    <div class="row"><button class="primary" id="uGo">計算分數</button><button id="uExample">載入範例數字</button><span class="mini">範例數字是示範用,不是真實市場資料。</span></div>
+    <div id="uOut"></div>
+  </section>
+
+  <!-- ② size -->
+  <section id="size" class="panel" hidden>
+    <div><h2>算部位(position-sizer)</h2><p class="sub">先決定最多願意虧多少,再反推最多買幾股。股數一律無條件捨去。</p></div>
+    <div class="grid">
+      <label>算法<select id="sMethod"><option value="fixed">固定風險比例</option><option value="atr">ATR 停損</option><option value="kelly">Kelly(用半 Kelly)</option></select></label>
+      <label>帳戶總額<input id="sAcct" type="number" min="0" value="100000"></label>
+      <label>進場價<input id="sEntry" type="number" min="0" step="any" value="155"></label>
+      <label id="lStop">停損價<input id="sStop" type="number" min="0" step="any" value="148.5"></label>
+      <label id="lAtr" hidden>ATR 值<input id="sAtr" type="number" min="0" step="any" value="3"></label>
+      <label id="lMult" hidden>ATR 倍數<input id="sMult" type="number" min="0" step="any" value="2"></label>
+      <label id="lRisk">每筆風險 (% 帳戶)<input id="sRisk" type="number" min="0" step="any" value="1"></label>
+      <label id="lWin" hidden>勝率 (%)<input id="sWin" type="number" min="0" max="100" value="45"></label>
+      <label id="lAw" hidden>平均獲利<input id="sAw" type="number" min="0" step="any" value="900"></label>
+      <label id="lAl" hidden>平均虧損<input id="sAl" type="number" min="0" step="any" value="500"></label>
+      <label>單檔上限 (% 帳戶,可留空)<input id="sMax" type="number" min="0" placeholder="例如 20"></label>
+    </div>
+    <div class="row"><button class="primary" id="sGo">計算</button></div>
+    <div id="sOut"></div>
+  </section>
+
+  <!-- ③ gate -->
+  <section id="gate" class="panel" hidden>
+    <div><h2>下單前過關(pre-trade-discipline-gate)</h2><p class="sub">照實回答。任何一項沒過就是 NO_GO,不要下單。</p></div>
+    <div class="grid">
+      <label>股票代號<input id="gSym" type="text" placeholder="例如 ABC" value="ABC" style="text-transform:uppercase"></label>
+      <label>這筆的性質<select id="gIntent"><option value="ENTRY_READY">準備進場(要下單)</option><option value="WATCHLIST">只是觀察</option></select></label>
+      <label>計畫風險 (元)<input id="gPlan" type="number" min="0" step="any" value="1000"></label>
+      <label>實際風險 (元)<input id="gAct" type="number" min="0" step="any" value="994.5"></label>
+      <label>距離上次虧損幾小時(沒有就留空)<input id="gLoss" type="number" min="0" step="any" placeholder="例如 6"></label>
+      <label>虧損後冷靜時間 (小時)<input id="gWin" type="number" min="1" value="24"></label>
+      <label>大盤狀態<select id="gReg"><option value="OK">正常</option><option value="CAUTION">警戒</option><option value="BLOCKED">不宜進場</option></select></label>
+      <label>虧損斷路器<select id="gBrk"><option value="OK">未觸發</option><option value="TRIPPED">已觸發(本週或本月虧損已達上限)</option></select></label>
+    </div>
+    <label class="chk"><input id="gC1" type="checkbox" checked>這筆進場寫在我的書面計畫裡</label>
+    <label class="chk"><input id="gC2" type="checkbox" checked>停損價事先設定好了</label>
+    <label class="chk"><input id="gC3" type="checkbox" checked>部位大小在計畫之內</label>
+    <div class="row"><button class="primary" id="gGo">檢查</button><span class="sub">大盤狀態會依第 ① 步的結果自動帶入(分數 60 以上正常、40 到 59 警戒、低於 40 不宜進場),也可以手動改。</span></div>
+    <div id="gOut"></div>
+  </section>
+
+  <!-- ④ thesis -->
+  <section id="thesis" class="panel" hidden>
+    <div><h2>想法與持倉(trader-memory-core)</h2>
+    <p class="sub">每個投資想法是一個「thesis」,只能往前走:IDEA → ENTRY_READY → ACTIVE → PARTIALLY_CLOSED → CLOSED,任何階段都可以改成 INVALIDATED(想法作廢)。這個版本只支援做多的股票。</p></div>
+    <details open>
+      <summary>登記新想法(IDEA)</summary>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+        <div class="grid">
+          <label>代號<input id="tSym" type="text" style="text-transform:uppercase"></label>
+          <label>類型<select id="tType"><option value="growth_momentum">growth_momentum 成長動能</option><option value="pivot_breakout">pivot_breakout 突破</option><option value="mean_reversion">mean_reversion 均值回歸</option><option value="earnings_drift">earnings_drift 財報後漂移</option><option value="dividend_income">dividend_income 股息收入</option></select></label>
+          <label>計畫進場價<input id="tEntry" type="number" min="0" step="any"></label>
+          <label>停損價<input id="tStop" type="number" min="0" step="any"></label>
+          <label>目標價(選用)<input id="tTarget" type="number" min="0" step="any"></label>
+          <label>計畫股數(選用)<input id="tShares" type="number" min="0" step="any"></label>
+          <label>檢視週期(天)<input id="tInterval" type="number" min="1" value="30"></label>
+        </div>
+        <label>想法陳述:為什麼買、什麼情況會證明想錯<textarea id="tStmt" placeholder="例如:突破前高、量增;目標 2R;跌破 148.5 就出場"></textarea></label>
+        <div class="row"><button class="primary" id="tAdd">登記</button><button id="tExample">載入範例想法</button><span id="tMsg" class="mini" role="status"></span></div>
+      </div>
+    </details>
+    <div id="tAct" class="result" hidden></div>
+    <div id="tDue"></div>
+    <div id="tSummary"></div>
+    <div id="tList"></div>
+  </section>
+
+  <!-- ⑤ signals -->
+  <section id="signals" class="panel" hidden>
+    <div><h2>訊號覆盤(signal-postmortem)</h2>
+    <p class="sub">記錄每個訊號後來的結果,分成 TRUE_POSITIVE、FALSE_POSITIVE、MISSED_OPPORTUNITY、REGIME_MISMATCH、NEUTRAL,再看哪個來源的訊號品質好或壞。</p></div>
+    <details open>
+      <summary>記錄一個訊號</summary>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+        <div class="grid">
+          <label>代號<input id="gsSym" type="text" style="text-transform:uppercase"></label>
+          <label>訊號日期<input id="gsDate" type="date"></label>
+          <label>預測方向<select id="gsDir"><option value="LONG">LONG 做多</option><option value="SHORT">SHORT 做空</option></select></label>
+          <label>訊號來源(哪個 skill 或策略)<input id="gsSrc" type="text" placeholder="例如 vcp-screener"></label>
+          <label>訊號當天價格<input id="gsEntry" type="number" min="0" step="any"></label>
+          <label>有沒有真的下單<select id="gsTaken"><option value="1">有下單</option><option value="0">沒下單(只是觀察)</option></select></label>
+          <label>實際出場價(選用)<input id="gsExit" type="number" min="0" step="any"></label>
+          <label>出場日期(選用)<input id="gsExitDate" type="date"></label>
+          <label>5 日報酬 (%,沒出場價時用)<input id="gsR5" type="number" step="any"></label>
+          <label>20 日報酬 (%,選用)<input id="gsR20" type="number" step="any"></label>
+          <label>訊號時的市場<select id="gsRegA"><option value="">不確定</option><option>RISK_ON</option><option>TRANSITION</option><option>RISK_OFF</option></select></label>
+          <label>出場時的市場<select id="gsRegB"><option value="">不確定</option><option>RISK_ON</option><option>TRANSITION</option><option>RISK_OFF</option></select></label>
+        </div>
+        <label>備註<textarea id="gsNote" placeholder="例如:突破乾淨,中途小回檔仍續抱"></textarea></label>
+        <div class="row"><button class="primary" id="gsAdd">記錄並分類</button><button id="gsExample">載入範例訊號</button><span id="gsMsg" class="mini" role="status"></span></div>
+      </div>
+    </details>
+    <div id="gsOut"></div>
+  </section>
+
+  <!-- backup -->
+  <section id="backup" class="panel" hidden>
+    <div><h2>備份與還原</h2><p class="sub">網頁不能下載檔案,所以備份是一段文字。匯出後請複製到你自己的筆記或雲端硬碟存起來。</p></div>
+    <textarea id="bkText" class="mono" style="min-height:140px" aria-label="備份內容" placeholder="按「匯出」後,備份文字會出現在這裡。還原時把備份文字貼在這裡再按「匯入」。"></textarea>
+    <div class="row"><button id="bkExport">匯出</button><button id="bkCopy">複製</button><button id="bkImport">匯入(會取代目前的想法與訊號)</button><span id="bkMsg" class="mini" role="status"></span></div>
+    <div class="row"><button id="bkClearEx">只清除範例資料</button></div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var KEY="tradingdesk.v2",OLD="tradingdesk.v1";
+var state={theses:[],signals:[],analyses:[],settings:{},regime:{label:"OK"},uptrend:null,updatedAt:0};
+function isF(x){return typeof x==="number"&&Number.isFinite(x)}
+function fixState(){if(!Array.isArray(state.theses))state.theses=[];if(!Array.isArray(state.signals))state.signals=[];if(!Array.isArray(state.analyses))state.analyses=[];if(!state.settings)state.settings={};if(!state.regime)state.regime={label:"OK"}}
+function load(){
+  try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if(o&&Array.isArray(o.theses)){state=o;fixState();return}}}catch(e){}
+  try{var old=localStorage.getItem(OLD);if(old){var v1=JSON.parse(old);if(v1&&Array.isArray(v1.journal)){v1.journal.forEach(migrate);}}}catch(e){}
+}
+function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+var pushTimer=null;
+function save(){state.updatedAt=Date.now();persistLocal();schedulePush()}
+function clean(o){return JSON.parse(JSON.stringify(o))}
+/* cloud storage (db capability); falls back to this browser only */
+var DB=null;
+function setCloud(txt,ok){var e=$("cloud");e.textContent=txt;e.className="badge "+(ok?"go":"warn")}
+function schedulePush(){if(!DB)return;clearTimeout(pushTimer);pushTimer=setTimeout(pushState,800)}
+function pushState(){
+  if(!DB)return Promise.resolve();
+  var doc={theses:state.theses,signals:state.signals,settings:state.settings,regime:state.regime,uptrend:state.uptrend,updatedAt:state.updatedAt};
+  return DB.doc("app/state").set(clean(doc)).then(function(){setCloud("雲端儲存:已同步",true)}).catch(function(e){setCloud("雲端儲存失敗("+(e&&e.code||"error")+"),資料仍存在這個瀏覽器",false)});
+}
+function putAnalysis(a){if(!DB)return Promise.resolve();return DB.doc("analyses/"+a.id).set(clean(a)).then(function(){setCloud("雲端儲存:已同步",true)}).catch(function(e){setCloud("雲端儲存失敗("+(e&&e.code||"error")+"),資料仍存在這個瀏覽器",false)})}
+function delAnalysis(id){if(!DB)return Promise.resolve();return DB.doc("analyses/"+id).delete().catch(function(){})}
+function initDb(){
+  var done=function(){renderAll()};
+  try{
+    if(!window.claude||!window.claude.use){setCloud("儲存:只存在這個瀏覽器",false);return}
+    var to=setTimeout(function(){if(!DB)setCloud("儲存:只存在這個瀏覽器",false)},10000);
+    window.claude.use("db").then(function(d){
+      clearTimeout(to);DB=d;if(!d){setCloud("儲存:只存在這個瀏覽器",false);return}
+      var p1=DB.collection("analyses").get().then(function(snap){
+        var ids={};snap.docs.forEach(function(d){ids[d.id]=1;var a=d.data();if(!a)return;var i=-1;state.analyses.forEach(function(x,k){if(x.id===a.id)i=k});
+          if(i<0)state.analyses.push(a);else if((a.updatedAt||0)>(state.analyses[i].updatedAt||0))state.analyses[i]=a});
+        state.analyses.forEach(function(a){if(!ids[a.id])putAnalysis(a)})});
+      var p2=DB.doc("app/state").get().then(function(d){var r=d.exists?d.data():null;
+        if(r&&(r.updatedAt||0)>(state.updatedAt||0)){state.theses=r.theses||[];state.signals=r.signals||[];state.settings=r.settings||{};if(r.regime)state.regime=r.regime;state.uptrend=r.uptrend||null;state.updatedAt=r.updatedAt}
+        else if(state.theses.length||state.signals.length)return pushState()});
+      return Promise.all([p1,p2]).then(function(){persistLocal();setCloud("雲端儲存:已連線",true);done()});
+    }).catch(function(){clearTimeout(to);setCloud("雲端儲存失敗,資料只存在這個瀏覽器",false)});
+  }catch(e){setCloud("儲存:只存在這個瀏覽器",false)}
+}
+function migrate(j){
+  var t=mk({ticker:j.sym,type:"growth_momentum",statement:j.why||"(從舊日誌匯入)",entry:j.entry,stop:j.stop,shares:j.shares,interval:30});
+  t.status="ACTIVE";t.actualPrice=j.entry;t.actualDate=j.date;t.initialStop=j.stop;t.remaining=j.shares;t.sharesOpened=j.shares;
+  t.history.push({at:j.date,status:"ENTRY_READY",reason:"舊日誌匯入"},{at:j.date,status:"ACTIVE",reason:"舊日誌匯入"});
+  if(j.status==="closed"){doClose(t,j.exit,j.closedAt||j.date,"manual",null,null);t.lessons=j.lesson||""}
+  state.theses.push(t);
+}
+function num(id){var v=$(id).value;if(v===""||v==null)return NaN;return Number(v)}
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML}
+function money(x){return isF(x)?x.toLocaleString("zh-TW",{maximumFractionDigits:2}):"-"}
+function pct(x,d){return isF(x)?x.toFixed(d==null?1:d)+"%":"-"}
+function setHTML(el,h){el.innerHTML=h}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dayDiff(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5)}
+function addDays(d,n){var x=new Date(Date.parse(d)+n*864e5);return x.getUTCFullYear()+"-"+String(x.getUTCMonth()+1).padStart(2,"0")+"-"+String(x.getUTCDate()).padStart(2,"0")}
+function uid(p){return p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function cls(s){return s>=60?"go":s>=40?"warn":"stop"}
+
+/* tabs */
+var TABS=["stock","uptrend","size","gate","thesis","signals","backup"];
+function route(){
+  var h=(location.hash||"#stock").slice(1);if(TABS.indexOf(h)<0)h="stock";
+  TABS.forEach(function(t){$(t).hidden=(t!==h)});
+  var as=document.querySelectorAll("#tabs a");
+  for(var i=0;i<as.length;i++){if(as[i].getAttribute("href")==="#"+h)as[i].setAttribute("aria-current","page");else as[i].removeAttribute("aria-current")}
+  if(h==="thesis")renderThesis();if(h==="signals")renderSignals();
+  if(h==="stock"){renderHistory();setTimeout(draw,0)}
+}
+function renderAll(){renderHistory();renderThesis();renderSignals();recompute()}
+window.addEventListener("hashchange",route);
+
+/* ================= stock analysis ================= */
+var TDEF={fundFloor:60,fundGood:70,techBuy:75,techWatch:55,pegPass:1.5,pegWarn:2};
+var THID={fundFloor:"thFloor",fundGood:"thGood",techBuy:"thBuy",techWatch:"thWatch",pegPass:"thPass",pegWarn:"thWarn"};
+function TH(){state.settings=state.settings||{};for(var k in TDEF)if(!isF(state.settings[k]))state.settings[k]=TDEF[k];return state.settings}
+var FUND=[["biz","主要業務與產業地位",10],["ind","產業趨勢",15],["prod","熱門產品",10],["theme","熱門題材",10],["growth","業績成長",20],["drv","未來成長動能",20],["buy","市場買單(資金與預期)",15]];
+var cur={sym:"",name:"",market:"US",bars:[],ann:[],ma20:[],ma60:[],analysisId:null,uploaded:false};
+var idxList=[],view={range:120,hover:-1,pick:null};
+var VERD={BUY:["值得投資:現在可以進場","go"],TRIAL:["小部位試單","warn"],WATCH:["加入觀察池,等回檔或買點","warn"],SKIP:["先不進場","stop"],NOT:["不碰:基本面不足","stop"],NO_LONG:["不做多:不是多頭趨勢","stop"],REVIEW:["評價無法判定,需人工確認","warn"],MISSING:["資料還不完整,先補齊","warn"]};
+(function buildFund(){
+  $("kFund").innerHTML=FUND.map(function(f){return '<label>'+esc(f[1])+' <span class="mini">權重 '+f[2]+'%</span><input id="fs_'+f[0]+'" type="number" min="0" max="100" step="any"></label>'}).join("");
+})();
+function sma(bars,n){var r=[],s=0;for(var i=0;i<bars.length;i++){s+=bars[i][4];if(i>=n)s-=bars[i-n][4];r.push(i>=n-1?s/n:null)}return r}
+function setBars(bars){cur.bars=bars;cur.ma20=sma(bars,20);cur.ma60=sma(bars,60);view.hover=-1;view.pick=null;$("kPick").textContent="尚未選取位置"}
+function redUp(){var c=$("kColor").value;if(c==="tw")return true;if(c==="us")return false;return cur.market==="TW"}
+function idxOfDate(d){for(var i=0;i<cur.bars.length;i++)if(cur.bars[i][0]===d)return i;return -1}
+function loadIndex(){
+  return fetch("data/index.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){idxList=a}).catch(function(){idxList=[]}).then(function(){
+    var h=idxList.map(function(s){return '<option value="'+esc(s.sym)+'">'+esc(s.sym)+' · '+esc(s.name)+'</option>'}).join("");
+    $("kSym").innerHTML=(h||"")+'<option value="__up">(使用上傳的 CSV)</option>';
+    $("hSym").innerHTML='<option value="">全部</option>'+idxList.map(function(s){return '<option value="'+esc(s.sym)+'">'+esc(s.sym)+'</option>'}).join("");
+    if(idxList.length)return pickSym(idxList[0].sym);
+    $("kMeta").textContent="沒有內建的股價資料。請用上面的「上傳 CSV」,或請 Claude 幫你加入股票。";draw();recompute();
+  });
+}
+function pickSym(sym){
+  var s=idxList.filter(function(x){return x.sym===sym})[0];
+  if(!s){return Promise.resolve()}
+  $("kSym").value=sym;
+  return fetch(s.file).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+    cur.sym=d.sym;cur.name=d.name;cur.market=d.market;cur.uploaded=false;setBars(d.bars);
+    $("kMeta").textContent=d.name+"(幣別 "+d.cur+")· 資料到 "+s.asOf+",共 "+d.bars.length+" 根日 K · 抓取日 "+s.fetched+" · 來源:"+s.source+"。這是歷史日線,不是即時報價。";
+    var last=d.bars[d.bars.length-1];$("vPrice").value=last?last[4]:"";
+    cur.ann=[];renderAnn();draw();recompute();
+  }).catch(function(){$("kMeta").textContent="讀不到 "+sym+" 的股價檔。";cur.bars=[];draw();recompute()});
+}
+$("kSym").onchange=function(){if(this.value!=="__up")pickSym(this.value)};
+$("kRange").onchange=function(){view.range=Number(this.value);draw()};
+$("kColor").onchange=draw;
+function parseDate(s){s=(s||"").trim();var m=s.match(/^(\d{2,3})\/(\d{1,2})\/(\d{1,2})$/);if(m&&Number(m[1])<1911){return (Number(m[1])+1911)+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0")}
+  m=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);return m?m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0"):null}
+var ALIAS={date:["date","日期"],open:["open","開盤價","開盤"],high:["high","最高價","最高"],low:["low","最低價","最低"],close:["close","收盤價","收盤"],volume:["volume","成交股數","成交量"]};
+$("kUp").onchange=function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var rd=new FileReader();rd.onload=function(){
+    var rows=parseCSV(String(rd.result)),bars=[];
+    function pick(r,k){for(var i=0;i<ALIAS[k].length;i++){var v=r[ALIAS[k][i]];if(v!==undefined)return v}return undefined}
+    rows.forEach(function(r){var d=parseDate(pick(r,"date")),n=function(k){var v=pick(r,k);return v==null?NaN:Number(String(v).replace(/,/g,""))};
+      var o=n("open"),h=n("high"),l=n("low"),c=n("close"),v=n("volume");if(d&&isF(o)&&isF(h)&&isF(l)&&isF(c))bars.push([d,o,h,l,c,isF(v)?v:0])});
+    bars.sort(function(a,b){return a[0]<b[0]?-1:1});
+    if(bars.length<65){$("kMeta").textContent="CSV 解析失敗或資料不足 65 根:需要有日期、開盤、最高、最低、收盤欄位(標題可用英文或中文)。";return}
+    cur.sym=(f.name||"UPLOAD").replace(/\.[^.]+$/,"").toUpperCase();cur.name="上傳的 CSV";cur.market=/\.(TW|TWO)$/.test(cur.sym)?"TW":"US";cur.uploaded=true;cur.ann=[];
+    setBars(bars);var o=$("kSym").querySelector('option[value="__up"]');o.textContent="(上傳)"+cur.sym;$("kSym").value="__up";
+    $("kMeta").textContent="已載入上傳的 "+cur.sym+",共 "+bars.length+" 根日 K,資料到 "+bars[bars.length-1][0]+"。請確認『漲跌顏色』設定。";
+    $("vPrice").value=bars[bars.length-1][4];renderAnn();draw();recompute();
+  };rd.readAsText(f);
+};
+/* chart */
+var PADL=8,PADR=58,PADT=10,PADB=22;
+function geom(){var cv=$("kc"),W=cv.clientWidth,H=cv.clientHeight,n=cur.bars.length,r=Math.min(view.range,n),s=n-r,pw=W-PADL-PADR,ph=H-PADT-PADB;return {W:W,H:H,n:n,r:r,s:s,pw:pw,ph:ph}}
+function scaleOf(g){var lo=Infinity,hi=-Infinity,b=cur.bars;for(var i=g.s;i<g.n;i++){if(b[i][3]<lo)lo=b[i][3];if(b[i][2]>hi)hi=b[i][2];[cur.ma20[i],cur.ma60[i]].forEach(function(m){if(m!=null){if(m<lo)lo=m;if(m>hi)hi=m}})}var pad=(hi-lo)*.05||1;return {lo:lo-pad,hi:hi+pad}}
+function draw(){
+  var cv=$("kc");if(!cv||cv.clientWidth===0)return;
+  var dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  var g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  var cs=getComputedStyle(document.documentElement),col=function(n){return cs.getPropertyValue(n).trim()};
+  var bars=cur.bars;g.font="11px "+(cs.getPropertyValue("--mono").trim()||"monospace");
+  if(!bars.length){g.fillStyle=col("--muted");g.fillText("請選擇股票或上傳 CSV",16,28);return}
+  var G=geom(),sc=scaleOf(G),X=function(i){return PADL+(i-G.s+.5)/G.r*G.pw},Y=function(p){return PADT+(sc.hi-p)/(sc.hi-sc.lo)*G.ph};
+  g.lineWidth=1;g.strokeStyle=col("--grid");g.fillStyle=col("--muted");
+  for(var k=0;k<=4;k++){var p=sc.lo+(sc.hi-sc.lo)*k/4,y=Math.round(Y(p))+.5;g.beginPath();g.moveTo(PADL,y);g.lineTo(W-PADR,y);g.stroke();g.fillText(p>=1000?p.toFixed(0):p.toFixed(2),W-PADR+4,y+4)}
+  for(var t=0;t<=4;t++){var i=Math.min(G.n-1,G.s+Math.round((G.r-1)*t/4));g.textAlign=t===0?"left":t===4?"right":"center";g.fillText(bars[i][0],t===0?PADL:t===4?W-PADR:X(i),H-6)}g.textAlign="left";
+  var up=redUp()?col("--k-red"):col("--k-green"),dn=redUp()?col("--k-green"):col("--k-red"),bw=Math.max(1,Math.min(14,G.pw/G.r*.7));
+  for(var j=G.s;j<G.n;j++){var b=bars[j],x=X(j),c=b[4]>=b[1]?up:dn;g.strokeStyle=c;g.fillStyle=c;g.beginPath();g.moveTo(x,Y(b[2]));g.lineTo(x,Y(b[3]));g.stroke();
+    var y1=Y(Math.max(b[1],b[4])),y2=Y(Math.min(b[1],b[4]));g.fillRect(x-bw/2,y1,bw,Math.max(1,y2-y1))}
+  [[cur.ma20,"--ma20"],[cur.ma60,"--ma60"]].forEach(function(m){g.strokeStyle=col(m[1]);g.lineWidth=1.6;g.beginPath();var st=false;for(var i=G.s;i<G.n;i++){if(m[0][i]==null)continue;if(!st){g.moveTo(X(i),Y(m[0][i]));st=true}else g.lineTo(X(i),Y(m[0][i]))}g.stroke()});
+  g.lineWidth=1;
+  cur.ann.forEach(function(a){var i=idxOfDate(a.date);if(i<G.s||i<0)return;var x=X(i),y=Y(a.price);g.fillStyle=col("--accent");g.beginPath();g.moveTo(x,y-7);g.lineTo(x+6,y);g.lineTo(x,y+7);g.lineTo(x-6,y);g.closePath();g.fill();g.fillStyle=col("--fg");g.fillText(a.t.slice(0,4),x+9,y+4)});
+  if(view.pick){var pi=idxOfDate(view.pick.date);if(pi>=G.s){g.strokeStyle=col("--accent");g.setLineDash([4,3]);g.beginPath();g.arc(X(pi),Y(view.pick.price),7,0,6.3);g.stroke();g.setLineDash([])}}
+  if(view.hover>=G.s&&view.hover<G.n){g.strokeStyle=col("--muted");g.setLineDash([3,3]);g.beginPath();g.moveTo(X(view.hover),PADT);g.lineTo(X(view.hover),PADT+G.ph);g.stroke();g.setLineDash([])}
+}
+function evIdx(ev){var cv=$("kc"),rc=cv.getBoundingClientRect(),G=geom(),x=ev.clientX-rc.left,y=ev.clientY-rc.top,i=G.s+Math.floor((x-PADL)/G.pw*G.r),sc=scaleOf(G);i=Math.max(G.s,Math.min(G.n-1,i));return {i:i,price:sc.hi-(y-PADT)/G.ph*(sc.hi-sc.lo)}}
+$("kc").addEventListener("mousemove",function(ev){if(!cur.bars.length)return;var e=evIdx(ev),b=cur.bars[e.i];view.hover=e.i;
+  var ch=e.i>0?(b[4]/cur.bars[e.i-1][4]-1)*100:0,m20=cur.ma20[e.i],m60=cur.ma60[e.i];
+  $("kInfo").textContent=b[0]+"  開 "+b[1]+" 高 "+b[2]+" 低 "+b[3]+" 收 "+b[4]+"("+(ch>=0?"+":"")+ch.toFixed(2)+"%)量 "+b[5].toLocaleString()+(m20!=null?"  20MA "+m20.toFixed(2):"")+(m60!=null?"  60MA "+m60.toFixed(2):"");draw()});
+$("kc").addEventListener("mouseleave",function(){view.hover=-1;draw()});
+$("kc").addEventListener("click",function(ev){if(!cur.bars.length)return;var e=evIdx(ev);view.pick={date:cur.bars[e.i][0],price:Math.round(e.price*100)/100};$("kPick").textContent="已選:"+view.pick.date+" @ "+view.pick.price;draw()});
+window.addEventListener("resize",draw);
+try{window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw)}catch(e){}
+$("kAnnAdd").onclick=function(){if(!view.pick){$("kPick").textContent="請先在圖上點一下要標記的位置";return}
+  cur.ann.push({date:view.pick.date,price:view.pick.price,t:$("kAnnType").value,note:$("kAnnNote").value.trim()});$("kAnnNote").value="";view.pick=null;$("kPick").textContent="已加入標記";renderAnn();draw()};
+function renderAnn(){
+  $("kAnnList").innerHTML=cur.ann.length?'<ul class="reasons">'+cur.ann.map(function(a,i){return '<li class="mini">◆ '+esc(a.date)+' @ '+a.price+' · <b>'+esc(a.t)+'</b>'+(a.note?':'+esc(a.note):'')+' <button class="small" data-ad="'+i+'">移除</button></li>'}).join("")+'</ul>':"";
+}
+$("kAnnList").addEventListener("click",function(ev){var i=ev.target.getAttribute&&ev.target.getAttribute("data-ad");if(i==null)return;cur.ann.splice(Number(i),1);renderAnn();draw()});
+/* analysis */
+function analyzeTrend(){
+  var b=cur.bars,n=b.length;if(n<65)return null;
+  var c=b[n-1][4],m20=cur.ma20[n-1],m60=cur.ma60[n-1],k=5,ph=[],pl=[];
+  for(var i=Math.max(k,n-160);i<n-k;i++){var h=true,l=true;for(var j=i-k;j<=i+k;j++){if(b[j][2]>b[i][2])h=false;if(b[j][3]<b[i][3])l=false}
+    if(h&&(!ph.length||i-ph[ph.length-1].i>k))ph.push({i:i,p:b[i][2]});if(l&&(!pl.length||i-pl[pl.length-1].i>k))pl.push({i:i,p:b[i][3]})}
+  var hh=ph.length>=2?ph[ph.length-1].p>ph[ph.length-2].p:null,hl=pl.length>=2?pl[pl.length-1].p>pl[pl.length-2].p:null;
+  var brk=ph.length>=1&&c>ph[ph.length-1].p&&(ph.length<2||c>ph[ph.length-2].p);
+  var yr=b.slice(-250),hi52=Math.max.apply(null,yr.map(function(x){return x[2]}));
+  return {c:c,m20:m20,m60:m60,ph:ph,pl:pl,hh:hh,hl:hl,brk:brk,newHigh:hh===true||brk,a20:c>m20,a60:c>m60,g:m20>m60,d20:(c/m20-1)*100,d60:(c/m60-1)*100,fromHi:(c/hi52-1)*100,
+    pass:(hh===true||brk)&&c>m20&&c>m60&&m20>m60};
+}
+function mark(ok){return ok?'<b class="pos">✓</b>':'<b class="neg">✗</b>'}
+function trendState(){
+  var t=analyzeTrend(),ov=$("kOv").value;
+  if(ov==="pass")return {pass:true,why:"你人工覆寫為多頭",t:t,ov:ov};
+  if(ov==="fail")return {pass:false,why:"你人工覆寫為非多頭",t:t,ov:ov};
+  if(!t)return {pass:null,why:"K 線不足",t:t,ov:ov};
+  var w=[];if(!t.newHigh)w.push("沒有一波比一波高");if(!t.a20)w.push("股價在 20MA 之下");if(!t.a60)w.push("股價在 60MA 之下");if(!t.g)w.push("20MA 在 60MA 之下");
+  return {pass:t.pass,why:w.join("、"),t:t,ov:ov};
+}
+function valuation(){
+  var P=num("vPrice"),T=num("vT"),e0=num("vE0"),e1=num("vE1"),e2=num("vE2"),s=TH(),o={status:"nodata",lines:[],pe:null,peg:null,basis:"",growth:null};
+  if(isF(P)&&P>0&&isF(e1)&&e1>0){o.pe=P/e1;o.lines.push("下一年("+(T+1)+")PE = "+P+" ÷ "+e1+" = <b>"+o.pe.toFixed(1)+"</b> 倍")}
+  else if(isF(e1)&&e1<=0)o.lines.push("T+1 年 EPS ≤ 0,PE 不適用");
+  else o.lines.push("缺 T+1 年 EPS 或股價,算不出下一年 PE");
+  var g=null;
+  if(isF(e0)&&e0>0&&isF(e2)&&e2>0){g=Math.pow(e2/e0,1/2)-1;o.basis="T~T+2 年(CAGR)";o.lines.push("EPS 年複合成長率(T~T+2)= ("+e2+" ÷ "+e0+")^(1/2) − 1 = <b>"+(g*100).toFixed(1)+"%</b>")}
+  else if(isF(e0)&&e0>0&&isF(e1)&&e1>0){g=e1/e0-1;o.basis="T+1 年 YoY(因為沒有 T+2 年預估,改用此項)";o.lines.push("<b>註:沒有 T+2 年 EPS,改用 T+1 年 YoY</b> = "+e1+" ÷ "+e0+" − 1 = <b>"+(g*100).toFixed(1)+"%</b>")}
+  else if(isF(e0)&&e0<=0){o.basis="不適用";o.lines.push("T 年 EPS ≤ 0,成長率不適用")}
+  else {o.basis="查無資料";o.lines.push("<b>查無資料</b>:沒有 T+2 年 EPS,也算不出 T+1 年 YoY")}
+  o.growth=g;
+  if(o.pe==null){o.status=(o.basis==="不適用"||(isF(e1)&&e1<=0))?"na":"nodata"}
+  else if(g==null){o.status=o.basis==="不適用"?"na":"nodata"}
+  else if(g<=0){o.status="na";o.lines.push("EPS 成長率 ≤ 0,PEG 不適用,請人工判斷")}
+  else{o.peg=o.pe/(g*100);o.lines.push("PEG = PE ÷ 成長率(%)= "+o.pe.toFixed(1)+" ÷ "+(g*100).toFixed(1)+" = <b>"+o.peg.toFixed(2)+"</b>");
+    o.status=o.peg<=s.pegPass?"pass":o.peg<=s.pegWarn?"warn":"fail"}
+  return o;
+}
+function fundamentals(){
+  var tot=0,w=0,n=0,sub={};FUND.forEach(function(f){var v=num("fs_"+f[0]);sub[f[0]]=isF(v)?v:null;if(isF(v)){n++;w+=f[2];tot+=v*f[2]}});
+  var d=num("fTotal"),score=n?tot/w:(isF(d)?d:NaN);
+  return {sub:sub,n:n,score:score,direct:isF(d)?d:null,src:n?"子項加權":(isF(d)?"直接輸入":"")};
+}
+function decide(x){
+  var s=TH(),R=[],code;
+  if(x.tr.pass===null)return {code:"MISSING",R:["沒有足夠的 K 線(至少 65 根)判斷趨勢,請選股票、上傳 CSV,或用「人工覆寫」。"]};
+  if(!x.tr.pass)return {code:"NO_LONG",R:["趨勢閘門未通過:"+x.tr.why+"。基本面再高也不做多。"]};
+  R.push("✓ 趨勢閘門通過"+(x.tr.ov!=="auto"?"(人工覆寫)":""));
+  var v=x.val;
+  if(v.status==="fail")return {code:"NOT",label:"不碰:評價過高",R:R.concat(["✗ 評價閘門未通過:PEG "+v.peg.toFixed(2)+" 高於 "+s.pegWarn])};
+  if(v.status==="na"||v.status==="nodata")return {code:"REVIEW",R:R.concat(["△ 評價無法自動判定("+(v.status==="na"?"不適用":"查無資料")+"),請人工確認後再決定"])};
+  R.push(v.status==="pass"?"✓ 評價閘門通過:PEG "+v.peg.toFixed(2):"△ 評價在警戒區:PEG "+v.peg.toFixed(2)+"(介於 "+s.pegPass+" 到 "+s.pegWarn+"),最多只能列入觀察");
+  if(!isF(x.fund.score)||!isF(x.tech))return {code:"MISSING",R:R.concat(["請填基本面分數與技術面分數"])};
+  if(x.fund.score<s.fundFloor)return {code:"NOT",R:R.concat(["✗ 基本面 "+x.fund.score.toFixed(0)+" 低於 "+s.fundFloor+"(門檻)"])};
+  var good=x.fund.score>=s.fundGood;R.push("基本面 "+x.fund.score.toFixed(0)+(good?" ≥ ":" < ")+s.fundGood+"(優良線),技術面 "+x.tech);
+  if(good){code=x.tech>=s.techBuy?"BUY":x.tech>=s.techWatch?"WATCH":"SKIP"}
+  else{code=x.tech>=s.techBuy?"TRIAL":x.tech>=s.techWatch?"WATCH":"SKIP"}
+  if(v.status==="warn"&&(code==="BUY"||code==="TRIAL"))code="WATCH";
+  if(code==="SKIP")R.push("技術面低於 "+s.techWatch+",位置或型態還不好");
+  if(code==="WATCH"&&v.status!=="warn")R.push("技術面 "+x.tech+" 未達 "+s.techBuy+",等回到支撐區或出現標準買點");
+  return {code:code,R:R};
+}
+var lastRes=null;
+function recompute(){
+  var s=TH();for(var k in THID){var e=$(THID[k]);if(document.activeElement!==e)e.value=s[k]}
+  var tr=trendState(),t=tr.t;
+  $("kTrend").innerHTML=t?('<div class="ck">'+mark(t.newHigh)+'<span>一波比一波高:最近兩個波段高點'+(t.ph.length>=2?" "+t.ph[t.ph.length-2].p+" → "+t.ph[t.ph.length-1].p:"不足")+(t.brk?";且最新收盤已突破兩者":"")+'</span></div>'+
+    '<div class="ck">'+mark(t.a20)+'<span>股價在 20MA 之上:收盤 '+t.c+',20MA '+t.m20.toFixed(2)+'('+(t.d20>=0?"+":"")+t.d20.toFixed(1)+'%)</span></div>'+
+    '<div class="ck">'+mark(t.a60)+'<span>股價在 60MA 之上:60MA '+t.m60.toFixed(2)+'('+(t.d60>=0?"+":"")+t.d60.toFixed(1)+'%)</span></div>'+
+    '<div class="ck">'+mark(t.g)+'<span>20MA 在 60MA 之上(均線多頭排列)</span></div>'+
+    '<p class="mini">位階參考:距離近一年高點 '+t.fromHi.toFixed(1)+'%;最近兩個波段低點'+(t.pl.length>=2?" "+t.pl[t.pl.length-2].p+" → "+t.pl[t.pl.length-1].p+(t.hl?"(墊高)":"(未墊高)"):"不足")+'。波段高低點用前後各 5 根 K 線判定,可能和你肉眼看的不同,不同意時請用上面的人工覆寫。</p>'+
+    '<p><span class="badge '+(tr.pass?"go":"stop")+'">'+(tr.pass===null?"無法判斷":tr.pass?"多頭趨勢:通過":"非多頭:未通過")+'</span> '+(tr.ov!=="auto"?'<span class="mini">(人工覆寫)</span>':'')+'</p>'):
+    '<p class="mini">'+(tr.ov!=="auto"?"已人工覆寫:"+esc(tr.why):"沒有足夠的 K 線(至少 65 根)可判斷。")+'</p>';
+  var v=valuation(),vc={pass:["go","評價合理"],warn:["warn","評價偏高(警戒)"],fail:["stop","評價過高"],na:["warn","PEG 不適用"],nodata:["warn","查無資料"]}[v.status];
+  $("kVal").innerHTML='<ul class="reasons">'+v.lines.map(function(l){return '<li class="mini">'+l+'</li>'}).join("")+'</ul>'+(v.basis?'<p class="mini">成長率依據:'+esc(v.basis)+'</p>':'')+'<span class="badge '+vc[0]+'">'+vc[1]+'</span>';
+  var f=fundamentals();
+  $("kFundOut").innerHTML=isF(f.score)?'<p><span class="badge">'+f.score.toFixed(1)+' / 100</span> <span class="mini">'+f.src+(f.n?"(已填 "+f.n+"/7 項"+(f.n<7?",未填項目不計入,權重重新分配":"")+")":"")+'</span></p>':'<p class="mini">尚未填基本面分數。</p>';
+  var x={tr:tr,val:v,fund:f,tech:num("tScore")},d=decide(x),V=VERD[d.code];
+  lastRes={x:x,d:d,v:v,f:f,tr:tr};
+  var vh='<div class="verdict '+V[1]+'"><div class="vtitle">'+esc(d.label||V[0])+'</div><ul class="reasons">'+d.R.map(function(r){return '<li>'+esc(r)+'</li>'}).join("")+'</ul>'+
+    '<p class="mini">這是依你設定的規則算出來的結果,不是投資建議,也不保證獲利。分數品質取決於 AI 找到的資料是否正確,請自行核對。</p>'+
+    ((d.code==="BUY"||d.code==="TRIAL")?'<div class="row"><button id="kToSize">帶到「部位」計算</button><button id="kToThesis">登記為想法</button></div>':(d.code==="WATCH"?'<div class="row"><button id="kToThesis">登記為想法(觀察)</button></div>':''))+'</div>';
+  if($("kVerdict").getAttribute("data-h")!==vh){$("kVerdict").innerHTML=vh;$("kVerdict").setAttribute("data-h",vh)}
+  var b=$("kToSize");if(b)b.onclick=function(){$("sEntry").value=num("vPrice")||"";location.hash="#size"};
+  var b2=$("kToThesis");if(b2)b2.onclick=function(){pendingLink={sym:cur.sym,fund:isF(f.score)?Math.round(f.score*10)/10:null,tech:num("tScore"),peg:v.peg,verdict:d.code,at:today()};$("tSym").value=cur.sym.replace(/\.(TW|TWO)$/,"");$("tStmt").value=($("kNote").value||"").slice(0,300);location.hash="#thesis"};
+}
+var pendingLink=null;
+["kOv","kOvWhy","vT","vPrice","vE0","vE1","vE2","fTotal","tScore"].concat(FUND.map(function(f){return "fs_"+f[0]})).forEach(function(id){$(id).addEventListener("input",recompute)});
+Object.keys(THID).forEach(function(k){$(THID[k]).addEventListener("change",function(){var v=Number(this.value);if(isF(v)){TH()[k]=v;save();recompute()}})});
+function fields(){
+  var f=fundamentals(),v=lastRes?lastRes.v:valuation(),tr=lastRes?lastRes.tr:trendState(),d=lastRes?lastRes.d:{code:"MISSING",R:[]};
+  return {sym:cur.sym,name:cur.name,market:cur.market,uploaded:cur.uploaded,asOf:cur.bars.length?cur.bars[cur.bars.length-1][0]:"",price:num("vPrice"),
+    fund:{sub:f.sub,total:isF(f.score)?Math.round(f.score*10)/10:null,direct:f.direct,src:f.src},
+    eps:{T:num("vT"),e0:num("vE0"),e1:num("vE1"),e2:num("vE2"),src:$("vSrc").value.trim()},
+    val:{pe:v.pe,peg:v.peg,growth:v.growth,basis:v.basis,status:v.status},
+    tech:{score:num("tScore"),note:$("tNote").value.trim()},
+    trend:{pass:tr.pass,why:tr.why,override:tr.ov,overrideWhy:$("kOvWhy").value.trim(),m20:tr.t?tr.t.m20:null,m60:tr.t?tr.t.m60:null,close:tr.t?tr.t.c:null},
+    verdict:d.code,verdictLabel:d.label||VERD[d.code][0],reasons:d.R,note:$("kNote").value.trim(),ann:cur.ann.slice(),th:clean(TH())};
+}
+$("kSave").onclick=function(){
+  if(!cur.sym){$("kMsg").textContent="請先選擇股票。";return}
+  var a=fields();a.id=uid("an");a.date=today();a.createdAt=Date.now();a.updatedAt=a.createdAt;
+  state.analyses.unshift(a);cur.analysisId=a.id;save();putAnalysis(a);$("kMsg").textContent="已存成紀錄:"+a.verdictLabel;$("kUpdate").hidden=false;renderHistory();
+};
+$("kUpdate").onclick=function(){
+  var i=-1;state.analyses.forEach(function(x,k){if(x.id===cur.analysisId)i=k});if(i<0)return;
+  var old=state.analyses[i],a=fields();a.id=old.id;a.date=old.date;a.createdAt=old.createdAt;a.updatedAt=Date.now();state.analyses[i]=a;save();putAnalysis(a);$("kMsg").textContent="已更新這筆紀錄。";renderHistory();
+};
+$("kNew").onclick=function(){cur.analysisId=null;$("kUpdate").hidden=true;["vE0","vE1","vE2","fTotal","tScore","tNote","kNote","vSrc","kOvWhy"].concat(FUND.map(function(f){return "fs_"+f[0]})).forEach(function(id){$(id).value=""});$("kOv").value="auto";cur.ann=[];renderAnn();
+  if(cur.bars.length)$("vPrice").value=cur.bars[cur.bars.length-1][4];$("kMsg").textContent="";recompute();draw()};
+function openAnalysis(id){
+  var a=state.analyses.filter(function(x){return x.id===id})[0];if(!a)return;
+  var go=function(){
+    cur.analysisId=a.id;$("kUpdate").hidden=false;$("vT").value=a.eps.T||"";$("vPrice").value=a.price||"";$("vE0").value=a.eps.e0==null?"":a.eps.e0;$("vE1").value=a.eps.e1==null?"":a.eps.e1;$("vE2").value=a.eps.e2==null?"":a.eps.e2;$("vSrc").value=a.eps.src||"";
+    FUND.forEach(function(f){var v=a.fund.sub&&a.fund.sub[f[0]];$("fs_"+f[0]).value=v==null?"":v});$("fTotal").value=a.fund.direct==null?"":a.fund.direct;
+    $("tScore").value=a.tech.score==null?"":a.tech.score;$("tNote").value=a.tech.note||"";$("kNote").value=a.note||"";$("kOv").value=(a.trend&&a.trend.override)||"auto";$("kOvWhy").value=(a.trend&&a.trend.overrideWhy)||"";
+    cur.ann=(a.ann||[]).slice();renderAnn();recompute();draw();$("kMsg").textContent="已開啟 "+a.date+" 的紀錄。K 線資料是目前最新的,不是當天的。";window.scrollTo(0,0)};
+  if(a.uploaded){go();return}
+  if(cur.sym!==a.sym)pickSym(a.sym).then(go);else go();
+}
+function renderHistory(){
+  var sy=$("hSym").value,vr=$("hVer").value,q=($("hQ").value||"").toLowerCase(),list=state.analyses.filter(function(a){return (!sy||a.sym===sy)&&(!vr||a.verdict===vr)&&(!q||((a.note||"")+(a.tech&&a.tech.note||"")).toLowerCase().indexOf(q)>=0)});
+  list.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
+  if(!state.analyses.length){$("hList").innerHTML='<div class="empty">還沒有分析紀錄。完成上面的分析後按「存成分析紀錄」,日後可以在這裡依股票、結論回顧,同一檔股票的歷次分數也看得到。</div>';return}
+  if(!list.length){$("hList").innerHTML='<div class="empty">沒有符合條件的紀錄。</div>';return}
+  $("hList").innerHTML='<div class="tablewrap"><table style="min-width:640px"><thead><tr><th>日期</th><th>股票</th><th>基本面</th><th>技術面</th><th>下一年 PE</th><th>PEG</th><th>結論</th><th></th></tr></thead><tbody>'+list.map(function(a){
+    var V=VERD[a.verdict]||["?",""],vv=a.val||{};
+    return '<tr><td>'+esc(a.date)+'</td><td><b>'+esc(a.sym)+'</b></td><td class="mono">'+(a.fund&&a.fund.total!=null?a.fund.total:"-")+'</td><td>'+(a.tech&&a.tech.score!=null?a.tech.score:"-")+'</td><td>'+(isF(vv.pe)?vv.pe.toFixed(1):"-")+'</td><td>'+(isF(vv.peg)?vv.peg.toFixed(2):"-")+'</td><td><span class="badge '+V[1]+'">'+esc(a.verdictLabel||V[0])+'</span></td><td><button class="small" data-open="'+a.id+'">開啟</button> <button class="small" data-hdel="'+a.id+'">刪除</button></td></tr>'}).join("")+'</tbody></table></div>';
+}
+["hSym","hVer"].forEach(function(id){$(id).onchange=renderHistory});$("hQ").addEventListener("input",renderHistory);
+$("hList").addEventListener("click",function(ev){var e=ev.target,o=e.getAttribute&&e.getAttribute("data-open"),d=e.getAttribute&&e.getAttribute("data-hdel");
+  if(o)openAnalysis(o);
+  if(d){if(e.getAttribute("data-armed")==="1"){state.analyses=state.analyses.filter(function(x){return x.id!==d});save();delAnalysis(d);renderHistory()}else{e.setAttribute("data-armed","1");e.textContent="再按一次"}}});
+
+/* ================= ① uptrend ================= */
+var SECTORS=["Technology","Consumer Cyclical","Communication Services","Financial","Industrials","Utilities","Consumer Defensive","Healthcare","Real Estate","Energy","Basic Materials"];
+var SECZH={"Technology":"科技","Consumer Cyclical":"非必需消費","Communication Services":"通訊服務","Financial":"金融","Industrials":"工業","Utilities":"公用事業","Consumer Defensive":"必需消費","Healthcare":"醫療保健","Real Estate":"房地產","Energy":"能源","Basic Materials":"原物料"};
+var CYC=["Technology","Consumer Cyclical","Communication Services","Financial","Industrials"],DEF=["Utilities","Consumer Defensive","Healthcare","Real Estate"],COM=["Energy","Basic Materials"];
+var UP=0.37,LOW=0.097;
+(function buildSectors(){
+  $("uSectors").innerHTML=SECTORS.map(function(s,i){
+    return '<tr><td>'+esc(s)+' <span class="mini">'+SECZH[s]+'</span></td><td><input id="us'+i+'r" type="number" step="any" aria-label="'+esc(s)+' ratio"></td><td><select id="us'+i+'t" aria-label="'+esc(s)+' 趨勢"><option value="">—</option><option>up</option><option>down</option></select></td><td><input id="us'+i+'s" type="number" step="any" aria-label="'+esc(s)+' slope"></td></tr>';
+  }).join("");
+})();
+function parseCSV(text){
+  var lines=text.replace(/\r/g,"").split("\n").filter(function(l){return l.trim()!==""});
+  if(lines.length<2)return[];
+  var split=function(l){var out=[],cur="",q=false;for(var i=0;i<l.length;i++){var c=l[i];if(c==='"'){q=!q}else if(c===","&&!q){out.push(cur);cur=""}else cur+=c}out.push(cur);return out.map(function(x){return x.trim()})};
+  var head=split(lines[0]).map(function(h){return h.toLowerCase()});
+  return lines.slice(1).map(function(l){var v=split(l),o={};head.forEach(function(h,i){o[h]=v[i]});return o});
+}
+function ratio01(v){v=Number(v);if(!isF(v))return NaN;return v>1?v/100:v}
+$("uParse").onclick=function(){
+  var msg=[],sec=parseCSV($("uCsvSec").value),ts=parseCSV($("uCsvTs").value);
+  if(sec.length){var n=0;sec.forEach(function(r){var name=r.sector,i=SECTORS.indexOf(name);if(i<0)return;
+    var rt=ratio01(r.ratio);if(isF(rt))$("us"+i+"r").value=Math.round(rt*1000)/10;
+    var tr=(r.trend||"").toLowerCase();if(tr==="up"||tr==="down")$("us"+i+"t").value=tr;
+    if(r.slope!==undefined&&r.slope!==""&&isF(Number(r.slope)))$("us"+i+"s").value=Number(r.slope);n++});msg.push("產業 "+n+" 列")}
+  if(ts.length){
+    var all=ts.filter(function(r){return (r.worksheet||"").toLowerCase()==="all"}).sort(function(a,b){return (a.date||"")<(b.date||"")?-1:1});
+    if(all.length){var last=all[all.length-1],rt=ratio01(last.ratio);
+      if(isF(rt))$("uRatio").value=Math.round(rt*1000)/10;
+      var tr=(last.trend||"").toLowerCase();if(tr==="up"||tr==="down")$("uTrend").value=tr;
+      if(isF(Number(last.slope)))$("uSlope").value=Number(last.slope);
+      $("uSlopes").value=all.map(function(r){return Number(r.slope)}).filter(isFinite).slice(-40).join(",");
+      $("uHist").value=all.map(function(r){return ratio01(r.ratio)}).filter(isFinite).map(function(x){return Math.round(x*10000)/10000}).join(",");
+      msg.push("整體 "+all.length+" 筆時間序列")}
+    else msg.push("找不到 worksheet 為 all 的列")}
+  $("uParseMsg").textContent=msg.length?"已帶入:"+msg.join("、"):"沒有解析到內容,請確認貼的是含標題列的 CSV。";
+};
+$("uExample").onclick=function(){
+  $("uRatio").value=31;$("uTrend").value="up";$("uSlope").value=0.003;$("uSlopes").value="";$("uHist").value="";
+  var ex=[[38,"up",.004],[33,"up",.003],[35,"up",.002],[29,"down",-.001],[34,"up",.002],[22,"down",-.002],[25,"down",-.001],[30,"up",.001],[18,"down",-.003],[41,"up",.004],[36,"up",.002]];
+  ex.forEach(function(e,i){$("us"+i+"r").value=e[0];$("us"+i+"t").value=e[1];$("us"+i+"s").value=e[2]});
+  $("uParseMsg").textContent="";
+};
+function listNums(txt){return txt.split(/[\s,;]+/).filter(function(x){return x!==""}).map(Number).filter(isFinite)}
+function ema(vals,span){if(!vals.length)return[];var a=2/(span+1),r=[vals[0]];for(var i=1;i<vals.length;i++)r.push(a*vals[i]+(1-a)*r[i-1]);return r}
+function avg(a){return a.reduce(function(x,y){return x+y},0)/a.length}
+function c1(ratio,trend,slope){
+  var base;
+  if(ratio>=.5)base=Math.min(100,90+(ratio-.5)/.1*10);
+  else if(ratio>=UP)base=70+(ratio-UP)/(.5-UP)*19;
+  else if(ratio>=.25)base=40+(ratio-.25)/(UP-.25)*29;
+  else if(ratio>=LOW)base=10+(ratio-LOW)/(.25-LOW)*29;
+  else base=Math.max(0,ratio/LOW*9);
+  var adj=0;if(trend==="up"&&slope>0)adj=5;else if(trend==="down"&&slope<0)adj=-5;
+  return {score:Math.round(Math.min(100,Math.max(0,base+adj))),adj:adj};
+}
+function c2(secs){
+  var n=secs.length;if(!n)return {score:50,avail:false};
+  var up=secs.filter(function(s){return s.trend==="up"}).length,rs=secs.map(function(s){return s.ratio});
+  var spread=Math.max.apply(null,rs)-Math.min.apply(null,rs);
+  var cs=up>=10?100:up>=8?80:up>=6?60:up>=4?40:up>=2?20:0;
+  var ss;if(spread<.15)ss=100;else if(spread<.25)ss=100-(spread-.15)/.1*20;else if(spread<.35)ss=80-(spread-.25)/.1*20;else if(spread<.45)ss=60-(spread-.35)/.1*30;else ss=Math.max(0,30-(spread-.45)/.1*30);
+  var sc=Math.round(Math.min(100,Math.max(0,cs*.6+ss*.4)));
+  return {score:sc,avail:true,up:up,n:n,spread:spread,cs:cs,ss:Math.round(ss),ob:secs.filter(function(s){return s.ratio>=UP}).map(function(s){return s.name}),os:secs.filter(function(s){return s.ratio<LOW}).map(function(s){return s.name})};
+}
+function grp(map,names){var rs=[];names.forEach(function(n){if(map[n]&&isF(map[n].ratio))rs.push(map[n].ratio)});return rs}
+function analyzeGroup(map,names){
+  var rs=[],tr=[],nm=[];names.forEach(function(n){var s=map[n];if(s&&isF(s.ratio)){rs.push(s.ratio);tr.push(s.trend||"");nm.push(n)}});
+  if(rs.length<2)return {flagged:false,std:null,spread:null,dissent:[]};
+  var m=avg(rs),sd=Math.sqrt(avg(rs.map(function(r){return (r-m)*(r-m)}))),sp=Math.max.apply(null,rs)-Math.min.apply(null,rs);
+  var u=tr.filter(function(t){return t==="up"}).length,d=tr.filter(function(t){return t==="down"}).length,maj=u>=d?"up":"down",dis=[];
+  tr.forEach(function(t,i){if(t&&t!==maj)dis.push(nm[i])});
+  return {flagged:sd>.08||sp>.20||dis.length>0,std:sd,spread:sp,dissent:dis};
+}
+function c3(map){
+  var cy=grp(map,CYC),de=grp(map,DEF),co=grp(map,COM);
+  if(!cy.length||!de.length)return {score:50,avail:false};
+  var ca=avg(cy),da=avg(de),oa=co.length?avg(co):null,diff=ca-da,base;
+  if(diff>.15)base=Math.min(100,90+(diff-.15)/.1*10);else if(diff>.05)base=70+(diff-.05)/.1*19;else if(diff>-.05)base=45+(diff+.05)/.1*24;else if(diff>-.15)base=20+(diff+.15)/.1*24;else base=Math.max(0,19+(diff+.15)/.1*19);
+  var late=false,pen=0;
+  if(oa!==null&&oa>ca&&oa>da){late=true;pen=(oa-Math.max(ca,da))>.10?-10:-5}
+  var g1=analyzeGroup(map,CYC),g2=analyzeGroup(map,DEF),div=g1.flagged||g2.flagged,dp=div?-5:0;
+  return {score:Math.round(Math.min(100,Math.max(0,base+pen+dp))),avail:true,ca:ca,da:da,oa:oa,diff:diff,late:late,pen:pen,div:div,dp:dp,dissent:g1.dissent.concat(g2.dissent)};
+}
+function slopeScore(s){
+  if(s>=.02)return Math.min(100,95+(s-.02)/.01*5);if(s>=.01)return 75+(s-.01)/.01*19;if(s>=0)return 55+s/.01*19;
+  if(s>=-.01)return 35+(s+.01)/.01*19;if(s>=-.02)return 10+(s+.02)/.01*24;return Math.max(0,9+(s+.02)/.01*9);
+}
+function accel(sm,w){
+  if(sm.length<w*2)return {score:50,label:"資料不足",val:null};
+  var r=avg(sm.slice(-w)),p=avg(sm.slice(-w*2,-w)),a=r-p;
+  if(a>.005)return {score:90,label:"強力加速",val:a};if(a>.001)return {score:75,label:"加速",val:a};
+  if(a>-.001)return {score:50,label:"持平",val:a};if(a>-.005)return {score:25,label:"減速",val:a};return {score:10,label:"強力減速",val:a};
+}
+function c4(slope,series,secs){
+  var sm=series.length?ema(series,3):[],eff=sm.length?sm[sm.length-1]:slope;
+  var ss=isF(eff)?slopeScore(eff):50,ac;
+  if(sm.length>=20)ac=accel(sm,10);else ac=accel(sm,5);
+  var withSlope=secs.filter(function(s){return isF(s.slope)}),bs=withSlope.length?withSlope.filter(function(s){return s.slope>0}).length/withSlope.length*100:50;
+  var raw=ss*.5+ac.score*.3+bs*.2;
+  return {score:Math.round(Math.min(100,Math.max(0,raw))),slopeUsed:eff,ss:Math.round(ss),ac:ac,bs:Math.round(bs),pos:withSlope.filter(function(s){return s.slope>0}).length,nn:withSlope.length,smoothed:sm.length>0};
+}
+function c5(ratio,hist){
+  if(hist.length<2)return {score:50,avail:false};
+  var below=0,eq=0;hist.forEach(function(h){if(h<ratio-1e-12)below++;else if(Math.abs(h-ratio)<=1e-12)eq++});
+  var p=Math.round((below+eq*.5)/hist.length*1000)/10,n=hist.length,size=n>=1000?3:n>=500?2:n>=200?1:0;
+  var mn=Math.min.apply(null,hist),mx=Math.max.apply(null,hist),reg=(mn<.10&&mx>.40)?2:(mn<.10||mx>.40)?1:0;
+  var rec=hist.slice(-90),rr=Math.max.apply(null,rec)-Math.min.apply(null,rec),fr=mx-mn,rc=(fr>0&&rr/fr>=.3)?1:0,tot=size+reg+rc;
+  return {score:Math.round(Math.min(100,Math.max(0,p))),avail:true,p:p,n:n,conf:tot>=5?"High":tot>=3?"Moderate":tot>=1?"Low":"Very Low"};
+}
+function zone(c){
+  if(c>=80)return {z:"Strong Bull",d:"Strong Bull",e:"滿倉 (100%)",g:"參與度廣、動能強,可積極布局。"};
+  if(c>=60)return {z:"Bull",d:c>=70?"Bull-Upper":"Bull-Lower",e:c>=70?"正常偏高 (90-100%)":"正常 (80-90%)",g:"參與度健康,照一般方式管理部位。"};
+  if(c>=40)return {z:"Neutral",d:"Neutral",e:"縮減 (60-80%)",g:"訊號混合,只挑選性參與。"};
+  if(c>=20)return {z:"Cautious",d:c>=30?"Cautious-Upper":"Cautious-Lower",e:c>=30?"防守 (45-60%)":"防守 (30-45%)",g:"參與度偏弱,以保本為先,不做積極進場。"};
+  return {z:"Bear",d:"Bear",e:"保本 (0-30%)",g:"參與度嚴重惡化,維持最大防守。"};
+}
+var CLB={c1:"整體市場",c2:"產業參與",c3:"產業輪動",c4:"動能",c5:"歷史位置"},CW={c1:.30,c2:.25,c3:.15,c4:.20,c5:.10};
+$("uGo").onclick=function(){
+  var out=$("uOut"),ratio=num("uRatio")/100,slope=num("uSlope"),trend=$("uTrend").value;
+  if(!isF(ratio)||ratio<0||ratio>1){setHTML(out,'<div class="result"><span class="badge stop">請填整體 Uptrend ratio(0 到 100 的百分比)</span></div>');return}
+  var secs=[],map={};
+  SECTORS.forEach(function(s,i){var r=num("us"+i+"r")/100;if(isF(r)){var o={name:s,ratio:r,trend:$("us"+i+"t").value,slope:num("us"+i+"s")};secs.push(o);map[s]=o}});
+  var r1=c1(ratio,trend,isF(slope)?slope:0),r2=c2(secs),r3=c3(map),r4=c4(slope,listNums($("uSlopes").value),secs),hist=listNums($("uHist").value).map(function(x){return x>1?x/100:x}),r5=c5(ratio,hist);
+  var comp={c1:r1.score,c2:r2.score,c3:r3.score,c4:r4.score,c5:r5.score},raw=0;
+  Object.keys(CW).forEach(function(k){raw+=comp[k]*CW[k]});raw=Math.round(raw*10)/10;
+  var warns=[];if(r3.late)warns.push(["late_cycle","晚期循環:能源與原物料領先景氣循環和防禦類",-5]);
+  if(r2.avail&&r2.spread>.40)warns.push(["high_spread","產業差距過大:最強與最弱相差超過 40 個百分點",-3]);
+  if(r3.div)warns.push(["divergence","同組產業內部分歧(標準差大於 8、差距大於 20 或趨勢反向)",-3]);
+  var pen=warns.reduce(function(s,w){return s+w[2]},0);if(warns.length>=2)pen+=1;
+  var comp100=Math.round(Math.min(100,Math.max(0,raw+pen))*10)/10,Z=zone(comp100);
+  var miss=[];if(!r2.avail)miss.push("產業參與");if(!r3.avail)miss.push("產業輪動");if(!r5.avail)miss.push("歷史位置");
+  var bnd=[20,40,60,80].map(function(b){return {b:b,d:Math.abs(comp100-b)}}).sort(function(a,b){return a.d-b.d})[0];
+  var rows=Object.keys(CW).map(function(k){
+    var extra="";
+    if(k==="c1")extra="Ratio "+pct(ratio*100)+(r1.adj?",趨勢調整 "+(r1.adj>0?"+":"")+r1.adj:"")+";頂線 37%、底線 9.7%";
+    if(k==="c2")extra=r2.avail?r2.up+"/"+r2.n+" 個產業上升,差距 "+pct(r2.spread*100)+(r2.ob.length?";過熱:"+r2.ob.join("、"):"")+(r2.os.length?";過冷:"+r2.os.join("、"):""):"沒有產業資料,使用中性 50";
+    if(k==="c3")extra=r3.avail?"景氣循環組 "+pct(r3.ca*100)+" vs 防禦組 "+pct(r3.da*100)+"(差 "+pct(r3.diff*100)+")"+(r3.late?";晚期循環 "+r3.pen:"")+(r3.div?";組內分歧 "+r3.dp:""):"資料不足,使用中性 50";
+    if(k==="c4")extra="slope"+(r4.smoothed?"(EMA3 平滑)":"")+" "+(isF(r4.slopeUsed)?r4.slopeUsed.toFixed(4):"-")+",加速度:"+r4.ac.label+",上升斜率產業 "+r4.pos+"/"+r4.nn;
+    if(k==="c5")extra=r5.avail?"歷史第 "+r5.p+" 百分位,"+r5.n+" 筆,信心 "+r5.conf:"沒有歷史序列,使用中性 50";
+    return '<tr><td>'+CLB[k]+'</td><td class="mini">'+Math.round(CW[k]*100)+'%</td><td><div class="bar" aria-hidden="true"><i style="width:'+comp[k]+'%"></i></div></td><td><b>'+comp[k]+'</b></td><td class="mini">'+esc(extra)+'</td></tr>';
+  }).join("");
+  var secRows=secs.slice().sort(function(a,b){return b.ratio-a.ratio}).map(function(s){
+    var st=s.ratio>=UP?"過熱":s.ratio<LOW?"過冷":"正常";
+    return '<tr><td>'+esc(s.name)+'</td><td>'+pct(s.ratio*100)+'</td><td>'+esc(s.trend||"-")+'</td><td>'+(isF(s.slope)?s.slope:"-")+'</td><td>'+st+'</td></tr>'}).join("");
+  state.uptrend={score:comp100,zone:Z.d,at:today()};
+  state.regime={label:comp100>=60?"OK":comp100>=40?"CAUTION":"BLOCKED"};save();
+  $("gReg").value=state.regime.label;
+  setHTML(out,'<div class="result"><div class="row"><span class="badge '+cls(comp100)+'">'+comp100+' / 100</span><b>'+Z.d+'</b><span>建議曝險:'+Z.e+'</span></div><p>'+esc(Z.g)+'</p>'+
+    (pen?'<p class="mini">原始分數 '+raw+',警告扣分 '+pen+(warns.length>=2?'(含多重警告折減 +1)':'')+'。</p>':'')+
+    (bnd.d<10?'<p class="mini">距離 '+bnd.b+' 分的區間邊界只有 '+bnd.d.toFixed(1)+' 分,小幅變動就可能換區間。</p>':'')+
+    (warns.length?'<ul class="reasons">'+warns.map(function(w){return '<li>'+esc(w[1])+'('+w[2]+')</li>'}).join("")+'</ul>':'')+
+    (miss.length?'<p class="notice">缺少資料:'+miss.join("、")+',這些項目用中性 50 分計算,結果請保守解讀。</p>':'')+
+    '<div class="tablewrap"><table><thead><tr><th>項目</th><th>權重</th><th></th><th>分數</th><th>說明</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    (secRows?'<details><summary>產業排行</summary><div class="tablewrap"><table><thead><tr><th>產業</th><th>Ratio</th><th>趨勢</th><th>Slope</th><th>狀態</th></tr></thead><tbody>'+secRows+'</tbody></table></div></details>':'')+
+    '<p class="mini">已把大盤狀態「'+state.regime.label+'」帶到第 ③ 步。</p></div>');
+};
+
+/* ================= ② size ================= */
+function syncMethod(){
+  var m=$("sMethod").value;
+  $("lStop").hidden=(m==="atr");$("lAtr").hidden=$("lMult").hidden=(m!=="atr");
+  $("lRisk").hidden=(m==="kelly");$("lWin").hidden=$("lAw").hidden=$("lAl").hidden=(m!=="kelly");
+}
+$("sMethod").onchange=syncMethod;
+$("sGo").onclick=function(){
+  var m=$("sMethod").value,acct=num("sAcct"),entry=num("sEntry"),stop,riskPct,notes=[],out=$("sOut");
+  function fail(t){setHTML(out,'<div class="result"><span class="badge stop">'+esc(t)+'</span></div>')}
+  if(!(acct>0)||!(entry>0))return fail("帳戶總額和進場價要大於 0");
+  if(m==="atr"){var atr=num("sAtr"),mult=num("sMult");if(!(atr>0)||!(mult>0))return fail("ATR 和倍數要大於 0");stop=entry-atr*mult;notes.push("停損價 = "+money(entry)+" − "+atr+" × "+mult+" = "+money(stop))}
+  else stop=num("sStop");
+  if(!(stop>0)||!(stop<entry))return fail("停損價必須大於 0 且低於進場價(目前只算做多)");
+  if(m==="kelly"){
+    var w=num("sWin")/100,aw=num("sAw"),al=num("sAl");
+    if(!(w>0&&w<1)||!(aw>0)||!(al>0))return fail("勝率要在 0 到 100 之間,平均獲利和虧損要大於 0");
+    var R=aw/al,f=w-(1-w)/R;
+    if(f<=0)return setHTML(out,'<div class="result"><span class="badge stop">Kelly 值為負</span><p>依你填的勝率和賺賠比,期望值是負的,這個玩法不建議做。</p></div>');
+    riskPct=f*100/2;notes.push("完整 Kelly = "+(f*100).toFixed(1)+"%,這裡取一半 = "+riskPct.toFixed(2)+"%");
+    if(riskPct>2)notes.push("風險比例超過 2%,對多數人偏高,建議自己再下調");
+  } else riskPct=num("sRisk");
+  if(!(riskPct>0))return fail("風險比例要大於 0");
+  var dollarRisk=acct*riskPct/100,rps=entry-stop,shares=Math.floor(dollarRisk/rps),bind="風險預算",mx=num("sMax");
+  if(mx>0){var cap=Math.floor(acct*mx/100/entry);if(cap<shares){shares=cap;bind="單檔上限 "+mx+"%"}}
+  var cash=Math.floor(acct/entry);if(cash<shares){shares=cash;bind="帳戶現金"}
+  if(shares<1)return setHTML(out,'<div class="result"><span class="badge warn">買不起 1 股</span><p>風險預算或上限太小,算出來不到 1 股。</p></div>');
+  var val=shares*entry,real=shares*rps;
+  setHTML(out,'<div class="result"><div class="row"><span class="badge go">最多買 '+shares.toLocaleString()+' 股</span><span class="sub">受限於:'+esc(bind)+'</span></div>'+
+    '<div class="kv"><div><span>持倉金額</span><b>'+money(val)+'</b></div><div><span>佔帳戶</span><b>'+(val/acct*100).toFixed(1)+'%</b></div><div><span>最大虧損</span><b>'+money(real)+'</b></div><div><span>實際風險</span><b>'+(real/acct*100).toFixed(2)+'%</b></div>'+
+    '<div><span>每股風險</span><b>'+money(rps)+'</b></div><div><span>2R 目標價</span><b>'+money(entry+2*rps)+'</b></div><div><span>3R 目標價</span><b>'+money(entry+3*rps)+'</b></div></div>'+
+    (notes.length?'<ul class="reasons">'+notes.map(function(n){return"<li>"+esc(n)+"</li>"}).join("")+'</ul>':"")+
+    '<div class="row"><button id="sToGate">帶到「過關」</button><button id="sToThesis">帶到「想法」</button></div></div>');
+  $("sToGate").onclick=function(){$("gPlan").value=Math.round(dollarRisk*100)/100;$("gAct").value=Math.round(real*100)/100;location.hash="#gate"};
+  $("sToThesis").onclick=function(){$("tEntry").value=entry;$("tStop").value=Math.round(stop*100)/100;$("tShares").value=shares;$("tTarget").value=Math.round((entry+2*rps)*100)/100;location.hash="#thesis"};
+};
+
+/* ================= ③ gate ================= */
+$("gGo").onclick=function(){
+  var reasons=[],level="GO",out=$("gOut"),rank={GO:0,REVIEW_REQUIRED:1,NO_GO:2};
+  function bump(l,msg){if(rank[l]>rank[level])level=l;reasons.push((l==="NO_GO"?"✗ ":"△ ")+msg)}
+  if($("gIntent").value!=="ENTRY_READY")return setHTML(out,'<div class="result"><span class="badge warn">NO_ACTIONABLE_ORDERS</span><p>這筆只是觀察,現在沒有可以下的單。</p></div>');
+  if(!$("gC1").checked)bump("NO_GO","進場沒有寫在書面計畫裡");
+  if(!$("gC2").checked)bump("NO_GO","停損沒有事先設定");
+  if(!$("gC3").checked)bump("NO_GO","部位大小超出計畫");
+  var p=num("gPlan"),a=num("gAct");
+  if(isNaN(p)||isNaN(a)||p<0||a<0)bump("REVIEW_REQUIRED","計畫風險或實際風險沒填、或不是有效數字");
+  else if(a>p*1.0001)bump("NO_GO","實際風險 "+money(a)+" 超過計畫風險 "+money(p));
+  var hrs=num("gLoss"),win=num("gWin")||24;
+  if(!isNaN(hrs)&&hrs<win)bump("NO_GO","距離上次虧損只有 "+hrs+" 小時,還在 "+win+" 小時冷靜期內,小心報復性交易");
+  var reg=$("gReg").value;
+  if(reg==="BLOCKED")bump("NO_GO","大盤狀態是「不宜進場」");else if(reg==="CAUTION")bump("REVIEW_REQUIRED","大盤在警戒,確認部位已縮小");
+  if($("gBrk").value==="TRIPPED")bump("NO_GO","虧損斷路器已觸發,先停手");
+  var c=level==="GO"?"go":level==="NO_GO"?"stop":"warn",sym=($("gSym").value||"").trim().toUpperCase();
+  var msg=level==="GO"?"全部通過,可以按照計畫手動下單。":level==="NO_GO"?"不要下單。先處理下面的問題。":"先確認下面的項目再決定。";
+  setHTML(out,'<div class="result"><div class="row"><span class="badge '+c+'">'+level+'</span><b>'+esc(sym)+'</b></div><p>'+msg+'</p>'+
+    (reasons.length?'<ul class="reasons">'+reasons.map(function(r){return"<li>"+esc(r)+"</li>"}).join("")+'</ul>':"")+
+    (level==="GO"?'<div class="row"><button id="gToT">帶到「想法」</button></div>':"")+'</div>');
+  if($("gToT"))$("gToT").onclick=function(){$("tSym").value=sym;location.hash="#thesis"};
+};
+
+/* ================= ④ thesis ================= */
+var TERMINAL={CLOSED:1,INVALIDATED:1};
+function mk(o){
+  var d=today();
+  return {id:uid("th"),ticker:(o.ticker||"").toUpperCase(),type:o.type||"growth_momentum",statement:o.statement||"",status:"IDEA",
+    planEntry:o.entry,stop:o.stop,target:o.target,plannedShares:o.shares,interval:o.interval||30,createdAt:d,
+    nextReview:addDays(d,o.interval||30),lastReview:null,reviewStatus:"OK",history:[{at:d,status:"IDEA",reason:"登記"}],
+    ledger:[],lessons:"",ex:!!o.ex};
+}
+function riskPerShare(t){return (t.actualPrice-(t.initialStop||t.stop))}
+function doClose(t,price,date,reason,minP,maxP){
+  var sold=t.remaining,pnl=(price-t.actualPrice)*sold;
+  t.ledger.push({at:date,kind:"close",shares:sold,price:price,pnl:pnl});t.remaining=0;
+  t.history.push({at:date,status:"CLOSED",reason:reason||"manual",shares:sold,price:price,pnl:pnl});
+  t.status="CLOSED";t.exitReason=reason||"manual";finalize(t,date,minP,maxP);
+}
+function finalize(t,date,minP,maxP){
+  var pnl=t.ledger.reduce(function(s,l){return s+l.pnl},0),cost=t.actualPrice*t.sharesOpened;
+  t.pnl=pnl;t.pnlPct=cost>0?pnl/cost*100:null;t.closedAt=date;t.holdingDays=dayDiff(t.actualDate,date);
+  var rps=riskPerShare(t);t.rMultiple=rps>0&&t.sharesOpened>0?pnl/(rps*t.sharesOpened):null;
+  t.mae=isF(minP)?Math.min(0,(minP-t.actualPrice)/t.actualPrice*100):null;
+  t.mfe=isF(maxP)?Math.max(0,(maxP-t.actualPrice)/t.actualPrice*100):null;
+}
+$("tAdd").onclick=function(){
+  var sym=($("tSym").value||"").trim().toUpperCase(),e=num("tEntry"),s=num("tStop"),msg=$("tMsg");
+  if(!sym||!$("tStmt").value.trim()){msg.textContent="請填代號和想法陳述。";return}
+  if(isF(e)&&isF(s)&&s>=e){msg.textContent="停損價必須低於計畫進場價(目前只支援做多)。";return}
+  var t=mk({ticker:sym,type:$("tType").value,statement:$("tStmt").value.trim(),entry:e,stop:s,target:num("tTarget"),shares:num("tShares"),interval:num("tInterval")||30});
+  if(pendingLink&&pendingLink.sym.replace(/\.(TW|TWO)$/,"")===sym){t.analysis=pendingLink;pendingLink=null}
+  state.theses.unshift(t);save();["tSym","tEntry","tStop","tTarget","tShares","tStmt"].forEach(function(k){$(k).value=""});
+  msg.textContent="已登記 "+t.ticker+"(IDEA)。";renderThesis();
+};
+$("tExample").onclick=function(){
+  var d=today(),a=mk({ticker:"ABC",type:"pivot_breakout",statement:"【範例】突破前高、量增;目標 2R;跌破 148.5 就出場",entry:155,stop:148.5,target:168,shares:153,ex:true});
+  var b=mk({ticker:"XYZ",type:"growth_momentum",statement:"【範例】營收加速,拉回 50 日線承接",entry:80,stop:74,target:92,shares:100,ex:true});
+  b.status="ACTIVE";b.actualPrice=80;b.actualDate=addDays(d,-12);b.initialStop=74;b.sharesOpened=100;b.remaining=100;b.nextReview=addDays(d,-1);
+  b.history.push({at:b.actualDate,status:"ENTRY_READY",reason:"範例"},{at:b.actualDate,status:"ACTIVE",reason:"範例建倉"});
+  var c=mk({ticker:"DEF",type:"mean_reversion",statement:"【範例】超跌反彈,停損緊",entry:50,stop:47,target:56,shares:200,ex:true});
+  c.status="ACTIVE";c.actualPrice=50;c.actualDate=addDays(d,-20);c.initialStop=47;c.sharesOpened=200;c.remaining=200;
+  c.history.push({at:c.actualDate,status:"ENTRY_READY",reason:"範例"},{at:c.actualDate,status:"ACTIVE",reason:"範例建倉"});
+  doClose(c,46.5,addDays(d,-8),"stop_hit",46,52);c.lessons="【範例】沒等到反轉確認就進場,下次要等收盤站回短均線。";
+  state.theses.unshift(a,b,c);save();renderThesis();
+};
+var act=null; /* {id,kind} */
+var ACTS={
+  ready:{title:"確認進場條件已備齊(ENTRY_READY)",f:[["reason","text","理由","進場條件已確認"]]},
+  open:{title:"建倉(ACTIVE)",f:[["price","number","實際成交價"],["date","date","成交日期"],["shares","number","成交股數(可小數)"],["gap","check","成交價低於停損(跳空),我確認這是已經發生的成交"]]},
+  trim:{title:"減碼(部分賣出)",f:[["shares","number","賣出股數"],["price","number","賣出價"],["date","date","日期"]]},
+  close:{title:"全部平倉(CLOSED)",f:[["price","number","賣出價"],["date","date","日期"],["reason","select","出場原因",["target_hit","stop_hit","time_stop","thesis_broke","manual"]],["minp","number","持有期間最低價(選用,算 MAE)"],["maxp","number","持有期間最高價(選用,算 MFE)"]]},
+  invalidate:{title:"想法作廢(INVALIDATED)",f:[["reason","text","作廢原因","想法被推翻"],["price","number","若有持倉:賣出價(選用)"],["date","date","日期"]]},
+  stop:{title:"更新停損價",f:[["stop","number","新的停損價(獲利單可以上移到進場價之上)"]]},
+  review:{title:"記錄檢視",f:[["outcome","select","檢視結果",["OK","WARN","REVIEW"]],["date","date","檢視日期"]]},
+  lessons:{title:"記下學到的教訓",f:[["text","textarea","教訓(一段話)"],["mode","select","方式",["新增","追加","取代"]]]}
+};
+function openAct(id,kind){act={id:id,kind:kind};renderAct()}
+function renderAct(){
+  var box=$("tAct");if(!act){box.hidden=true;return}
+  var t=find(act.id),def=ACTS[act.kind];if(!t){box.hidden=true;return}
+  var html='<b>'+esc(def.title)+' · '+esc(t.ticker)+'</b><div class="grid">';
+  def.f.forEach(function(f){
+    var k=f[0],id="ta_"+k,val=f[3];
+    if(f[1]==="check")html+='<label class="chk" style="grid-column:1/-1"><input type="checkbox" id="'+id+'">'+esc(f[2])+'</label>';
+    else if(f[1]==="select")html+='<label>'+esc(f[2])+'<select id="'+id+'">'+f[3].map(function(o){return '<option>'+esc(o)+'</option>'}).join("")+'</select></label>';
+    else if(f[1]==="textarea")html+='<label style="grid-column:1/-1">'+esc(f[2])+'<textarea id="'+id+'"></textarea></label>';
+    else html+='<label>'+esc(f[2])+'<input id="'+id+'" type="'+f[1]+'" '+(f[1]==="number"?'step="any" min="0"':'')+' value="'+(f[1]==="date"?today():(typeof val==="string"?esc(val):""))+'"></label>';
+  });
+  html+='</div><div class="row"><button class="primary" id="taOk">確認</button><button id="taNo">取消</button><span id="taMsg" class="mini" role="alert"></span></div>';
+  setHTML(box,html);box.hidden=false;
+  if(act.kind==="open"){if(isF(t.planEntry))$("ta_price").value=t.planEntry;if(isF(t.plannedShares))$("ta_shares").value=t.plannedShares}
+  if(act.kind==="stop")$("ta_stop").value=t.stop||"";
+  $("taNo").onclick=function(){act=null;box.hidden=true};
+  $("taOk").onclick=applyAct;
+  box.scrollIntoView({block:"nearest"});
+}
+function find(id){return state.theses.filter(function(x){return x.id===id})[0]}
+function applyAct(){
+  var t=find(act.id),k=act.kind,v=function(n){var e=$("ta_"+n);return e?e.value:""},nv=function(n){return v(n)===""?NaN:Number(v(n))},err=null,d=v("date")||today();
+  function dateOk(){if(t.actualDate&&d<t.actualDate)return "日期不能早於建倉日 "+t.actualDate;return null}
+  if(k==="ready"){
+    if(t.status!=="IDEA")err="只有 IDEA 可以進到 ENTRY_READY";
+    else{t.status="ENTRY_READY";t.history.push({at:today(),status:"ENTRY_READY",reason:v("reason")||"確認"})}
+  }else if(k==="open"){
+    var p=nv("price"),sh=nv("shares");
+    if(t.status!=="ENTRY_READY")err="只有 ENTRY_READY 可以建倉";
+    else if(!(p>0))err="成交價要大於 0";
+    else if(!(sh>0)||sh>1e12)err="股數要大於 0";
+    else if(isF(t.stop)&&t.stop>p&&!$("ta_gap").checked)err="成交價低於停損價。若這是已經發生的跳空成交,請勾選確認;否則不要建倉。";
+    else{t.status="ACTIVE";t.actualPrice=p;t.actualDate=d;t.sharesOpened=sh;t.remaining=sh;t.initialStop=t.stop;
+      var why="建倉";if(isF(t.stop)&&t.stop>p)why+="(跳空成交 "+p+",低於停損 "+t.stop+",已確認)";
+      t.history.push({at:d,status:"ACTIVE",reason:why,shares:sh,price:p});t.nextReview=addDays(d,t.interval)}
+  }else if(k==="trim"){
+    var s2=nv("shares"),p2=nv("price");
+    if(t.status!=="ACTIVE"&&t.status!=="PARTIALLY_CLOSED")err="只有持有中的想法可以減碼";
+    else if(!(s2>0)||s2>t.remaining+1e-9)err="賣出股數要大於 0 且不超過剩餘 "+t.remaining;
+    else if(!(p2>0))err="賣出價要大於 0";
+    else if(dateOk())err=dateOk();
+    else if(Math.abs(s2-t.remaining)<1e-9){doClose(t,p2,d,"manual",NaN,NaN)}
+    else{var pnl=(p2-t.actualPrice)*s2;t.remaining=Math.round((t.remaining-s2)*1e9)/1e9;t.ledger.push({at:d,kind:"trim",shares:s2,price:p2,pnl:pnl});
+      t.status="PARTIALLY_CLOSED";t.history.push({at:d,status:"PARTIALLY_CLOSED",reason:"減碼",shares:s2,price:p2,pnl:pnl})}
+  }else if(k==="close"){
+    var p3=nv("price");
+    if(t.status!=="ACTIVE"&&t.status!=="PARTIALLY_CLOSED")err="只有持有中的想法可以平倉";
+    else if(!(p3>0))err="賣出價要大於 0";
+    else if(dateOk())err=dateOk();
+    else doClose(t,p3,d,v("reason"),nv("minp"),nv("maxp"));
+  }else if(k==="invalidate"){
+    if(TERMINAL[t.status])err="已經是結束狀態";
+    else{var p4=nv("price");
+      if(t.remaining>0&&isF(p4)&&p4>0){
+        if(dateOk())err=dateOk();
+        else{var pn=(p4-t.actualPrice)*t.remaining;t.ledger.push({at:d,kind:"invalidate",shares:t.remaining,price:p4,pnl:pn});t.remaining=0;finalize(t,d,NaN,NaN)}
+      }
+      if(!err){t.status="INVALIDATED";t.exitReason=v("reason")||"想法被推翻";t.history.push({at:d,status:"INVALIDATED",reason:t.exitReason});if(!t.closedAt)t.closedAt=d}
+    }
+  }else if(k==="stop"){
+    var ns=nv("stop");
+    if(t.status!=="ACTIVE"&&t.status!=="PARTIALLY_CLOSED")err="只有持有中的想法可以改停損(尚未建倉的請重新登記)";
+    else if(!(ns>0))err="停損價要大於 0";
+    else{t.history.push({at:today(),status:t.status,reason:"停損 "+t.stop+" → "+ns});t.stop=ns}
+  }else if(k==="review"){
+    if(TERMINAL[t.status])err="已結束的想法不需要檢視";
+    else{t.lastReview=d;t.reviewStatus=v("outcome");t.nextReview=addDays(d,t.interval);t.history.push({at:d,status:t.status,reason:"檢視:"+t.reviewStatus})}
+  }else if(k==="lessons"){
+    var txt=v("text").trim(),mode=v("mode");
+    if(!TERMINAL[t.status])err="只有已平倉或作廢的想法可以記錄教訓";
+    else if(!txt)err="請輸入內容";
+    else if(t.lessons&&mode==="新增")err="已經有教訓了,請選「追加」或「取代」";
+    else t.lessons=mode==="追加"&&t.lessons?t.lessons+" "+txt:txt;
+  }
+  if(err){$("taMsg").textContent=err;return}
+  save();act=null;$("tAct").hidden=true;renderThesis();
+}
+function pmText(t){
+  var L=["# 覆盤報告:"+t.ticker,"","- 類型:"+t.type,"- 狀態:"+t.status+(t.exitReason?"("+t.exitReason+")":""),"- 想法:"+t.statement];
+  if(t.actualPrice){L.push("- 進場:"+t.actualPrice+"("+t.actualDate+"),股數 "+t.sharesOpened,"- 初始停損:"+(t.initialStop||"-"))}
+  if(t.pnl!=null)L.push("- 損益:"+money(t.pnl)+"("+pct(t.pnlPct,2)+")"+(t.rMultiple!=null?","+t.rMultiple.toFixed(2)+"R":""),"- 持有天數:"+t.holdingDays);
+  L.push("- MAE/MFE:"+(t.mae!=null||t.mfe!=null?"MAE "+(t.mae!=null?pct(t.mae,2):"未填")+" / MFE "+(t.mfe!=null?pct(t.mfe,2):"未填"):"未計算(網頁版不抓歷史價格,平倉時可手動填最低價和最高價)"));
+  if(t.ledger.length){L.push("","## 賣出紀錄");t.ledger.forEach(function(l){L.push("- "+l.at+" "+l.kind+" "+l.shares+" 股 @ "+l.price+",損益 "+money(l.pnl))})}
+  L.push("","## 狀態歷程");t.history.forEach(function(h){L.push("- "+h.at+" "+h.status+":"+(h.reason||""))});
+  L.push("","## 教訓",t.lessons||"(尚未記錄)");return L.join("\n");
+}
+function renderThesis(){
+  var d=today(),list=state.theses;
+  var due=list.filter(function(t){return !TERMINAL[t.status]&&t.nextReview&&t.nextReview<=d});
+  setHTML($("tDue"),due.length?'<div class="notice" style="border-left-color:var(--accent)"><b>到期該檢視的想法:</b>'+due.map(function(t){return esc(t.ticker)+"("+t.nextReview+")"}).join("、")+'</div>':"");
+  var cl=list.filter(function(t){return t.status==="CLOSED"&&t.pnl!=null});
+  if(cl.length){
+    var w=cl.filter(function(t){return t.pnl>0}),byType={};
+    cl.forEach(function(t){(byType[t.type]=byType[t.type]||[]).push(t)});
+    var tr=Object.keys(byType).map(function(k){var a=byType[k];return "<tr><td>"+esc(k)+"</td><td>"+a.length+"</td><td>"+Math.round(a.filter(function(t){return t.pnl>0}).length/a.length*100)+"%</td><td class='"+(avg(a.map(function(t){return t.pnlPct}))>=0?"pos":"neg")+"'>"+pct(avg(a.map(function(t){return t.pnlPct})),2)+"</td></tr>"}).join("");
+    var an=cl.filter(function(t){return t.analysis&&isF(t.analysis.fund)}),bandHTML="";
+    if(an.length){var bands=[["基本面 < 70",function(f){return f<70}],["基本面 70 到 84",function(f){return f>=70&&f<85}],["基本面 ≥ 85",function(f){return f>=85}]];
+      bandHTML='<b>分數有沒有預測力(只計有帶入分析分數的已平倉想法)</b><div class="tablewrap"><table style="min-width:0"><thead><tr><th>區間</th><th>筆數</th><th>勝率</th><th>平均損益%</th></tr></thead><tbody>'+bands.map(function(b){var a=an.filter(function(t){return b[1](t.analysis.fund)});
+        return "<tr><td>"+b[0]+"</td><td>"+a.length+"</td><td>"+(a.length?Math.round(a.filter(function(t){return t.pnl>0}).length/a.length*100)+"%":"-")+"</td><td>"+(a.length?pct(avg(a.map(function(t){return t.pnlPct})),2):"-")+"</td></tr>"}).join("")+'</tbody></table></div><p class="mini">樣本少於 30 筆時不要下結論。</p>'}
+    setHTML($("tSummary"),'<div class="result"><b>統計(已平倉 '+cl.length+' 筆)</b><div class="kv"><div><span>勝率</span><b>'+Math.round(w.length/cl.length*100)+'%</b></div><div><span>平均損益%</span><b class="'+(avg(cl.map(function(t){return t.pnlPct}))>=0?"pos":"neg")+'">'+pct(avg(cl.map(function(t){return t.pnlPct})),2)+'</b></div><div><span>總損益</span><b>'+money(cl.reduce(function(s,t){return s+t.pnl},0))+'</b></div></div><div class="tablewrap"><table><thead><tr><th>類型</th><th>筆數</th><th>勝率</th><th>平均損益%</th></tr></thead><tbody>'+tr+'</tbody></table></div>'+bandHTML+'</div>');
+  }else setHTML($("tSummary"),"");
+  if(!list.length){setHTML($("tList"),'<div class="empty">還沒有任何想法。上面登記第一個,或按「載入範例想法」看看長什麼樣子。</div>');return}
+  setHTML($("tList"),list.map(function(t){
+    var b=[];
+    if(t.status==="IDEA")b.push(["ready","進入 ENTRY_READY"]);
+    if(t.status==="ENTRY_READY")b.push(["open","建倉"]);
+    if(t.status==="ACTIVE"||t.status==="PARTIALLY_CLOSED"){b.push(["trim","減碼"],["close","全部平倉"],["stop","更新停損"])}
+    if(!TERMINAL[t.status]){b.push(["review","記錄檢視"],["invalidate","作廢"])}
+    if(TERMINAL[t.status])b.push(["lessons","記教訓"]);
+    var sc=t.status==="CLOSED"?(t.pnl>=0?"go":"stop"):t.status==="INVALIDATED"?"stop":t.status==="IDEA"?"":"warn";
+    var kv='<div class="kv"><div><span>類型</span><b>'+esc(t.type)+'</b></div><div><span>計畫進場 / 停損 / 目標</span><b>'+(isF(t.planEntry)?t.planEntry:"-")+' / '+(isF(t.stop)?t.stop:"-")+' / '+(isF(t.target)?t.target:"-")+'</b></div>';
+    if(t.actualPrice)kv+='<div><span>實際進場</span><b>'+t.actualPrice+' × '+t.sharesOpened+'</b></div><div><span>剩餘股數</span><b>'+t.remaining+'</b></div>';
+    if(!TERMINAL[t.status])kv+='<div><span>下次檢視</span><b>'+esc(t.nextReview)+'</b></div>';
+    if(t.pnl!=null)kv+='<div><span>損益</span><b class="'+(t.pnl>=0?"pos":"neg")+'">'+money(t.pnl)+' ('+pct(t.pnlPct,2)+')</b></div><div><span>R 倍數 / 持有天數</span><b>'+(t.rMultiple!=null?t.rMultiple.toFixed(2)+"R":"-")+' / '+t.holdingDays+'</b></div>';
+    kv+='</div>';
+    return '<div class="card'+(t.ex?" ex":"")+'"><div class="row"><b style="font-size:1.1rem">'+esc(t.ticker)+'</b><span class="badge '+sc+'">'+t.status+'</span>'+(t.ex?'<span class="badge">範例</span>':'')+(t.reviewStatus&&t.reviewStatus!=="OK"&&!TERMINAL[t.status]?'<span class="badge warn">檢視:'+t.reviewStatus+'</span>':'')+'</div><p>'+esc(t.statement)+'</p>'+kv+
+      (t.lessons?'<p class="mini"><b>教訓:</b>'+esc(t.lessons)+'</p>':"")+
+      '<div class="row">'+b.map(function(x){return '<button class="small" data-a="'+x[0]+'" data-id="'+t.id+'">'+x[1]+'</button>'}).join("")+'<button class="small" data-del="'+t.id+'">刪除</button></div>'+
+      '<details><summary>狀態歷程'+(TERMINAL[t.status]?'與覆盤報告':'')+'</summary><ul class="reasons">'+t.history.map(function(h){return '<li class="mini">'+esc(h.at)+' '+esc(h.status)+':'+esc(h.reason||"")+'</li>'}).join("")+'</ul>'+(TERMINAL[t.status]?'<pre>'+esc(pmText(t))+'</pre><button class="small" data-copy="'+t.id+'">複製報告</button>':'')+'</details></div>';
+  }).join(""));
+}
+$("tList").addEventListener("click",function(ev){
+  var e=ev.target,a=e.getAttribute&&e.getAttribute("data-a"),del=e.getAttribute&&e.getAttribute("data-del"),cp=e.getAttribute&&e.getAttribute("data-copy");
+  if(a)openAct(e.getAttribute("data-id"),a);
+  if(del){if(e.getAttribute("data-armed")==="1"){state.theses=state.theses.filter(function(x){return x.id!==del});save();renderThesis()}else{e.setAttribute("data-armed","1");e.textContent="再按一次確認"}}
+  if(cp){var t=find(cp);try{navigator.clipboard.writeText(pmText(t)).then(function(){e.textContent="已複製"},function(){e.textContent="請手動選取文字複製"})}catch(x){e.textContent="請手動選取文字複製"}}
+});
+
+/* ================= ⑤ signals ================= */
+function classify(s){
+  var sign=s.dir==="SHORT"?-1:1,r=null,basis="";
+  if(isF(s.exit)&&isF(s.entry)&&s.entry>0){r=(s.exit-s.entry)/s.entry;basis="actual"}
+  else if(isF(s.r5)){r=s.r5/100;basis="5d"}
+  if(r===null)return {cat:"PENDING",d:null,note:"還沒有報酬資料"};
+  var dr=r*sign,changed=s.regA&&s.regB&&s.regA!==s.regB;
+  if(!s.taken){return dr>=.02?{cat:"MISSED_OPPORTUNITY",d:dr,basis:basis}:{cat:"SKIPPED",d:dr,basis:basis}}
+  if(changed&&dr<-.02)return {cat:"REGIME_MISMATCH",d:dr,basis:basis};
+  if(Math.abs(dr)<.005)return {cat:"NEUTRAL",d:dr,basis:basis};
+  if(dr>0)return {cat:"TRUE_POSITIVE",d:dr,basis:basis};
+  return {cat:Math.abs(dr)>.02?"FALSE_POSITIVE_SEVERE":"FALSE_POSITIVE_MILD",d:dr,basis:basis};
+}
+$("gsAdd").onclick=function(){
+  var sym=($("gsSym").value||"").trim().toUpperCase(),msg=$("gsMsg"),en=num("gsEntry"),ex=num("gsExit"),r5=num("gsR5"),dt=$("gsDate").value||today(),ed=$("gsExitDate").value;
+  if(!sym||!($("gsSrc").value||"").trim()){msg.textContent="請填代號和訊號來源。";return}
+  if(isF(ex)&&!(en>0)){msg.textContent="有出場價時,必須填訊號當天價格。";return}
+  if(isF(ex)&&ed&&ed<dt){msg.textContent="出場日期不能早於訊號日期。";return}
+  if(!isF(ex)&&!isF(r5)&&$("gsTaken").value==="1"){msg.textContent="請填出場價,或填 5 日報酬。";return}
+  var s={id:uid("sig"),sym:sym,date:dt,dir:$("gsDir").value,src:$("gsSrc").value.trim(),entry:en,taken:$("gsTaken").value==="1",exit:ex,exitDate:ed,r5:r5,r20:num("gsR20"),regA:$("gsRegA").value,regB:$("gsRegB").value,note:$("gsNote").value.trim(),ex:false};
+  state.signals.unshift(s);save();["gsSym","gsEntry","gsExit","gsR5","gsR20","gsNote"].forEach(function(k){$(k).value=""});
+  msg.textContent="已記錄:"+classify(s).cat;renderSignals();
+};
+$("gsExample").onclick=function(){
+  var base=[["AAA","vcp-screener","LONG",100,104,"RISK_ON","RISK_ON",1],["BBB","vcp-screener","LONG",50,47,"RISK_ON","RISK_ON",1],["CCC","vcp-screener","LONG",80,72,"RISK_ON","RISK_OFF",1],["DDD","canslim-screener","LONG",60,63,"RISK_ON","RISK_ON",1],["EEE","canslim-screener","LONG",40,40.1,"","",1],["FFF","canslim-screener","LONG",30,32,"","",0],["GGG","pead-screener","SHORT",70,66,"RISK_OFF","RISK_OFF",1],["HHH","pead-screener","SHORT",90,95,"RISK_ON","RISK_ON",1]];
+  base.forEach(function(b,i){state.signals.unshift({id:uid("sig"),sym:b[0],date:addDays(today(),-20-i),dir:b[2],src:b[1],entry:b[3],taken:!!b[7],exit:b[4],exitDate:addDays(today(),-15-i),r5:NaN,r20:NaN,regA:b[5],regB:b[6],note:"【範例】",ex:true})});
+  save();renderSignals();
+};
+function renderSignals(){
+  if(!$("gsDate").value)$("gsDate").value=today();
+  var list=state.signals,out=$("gsOut");
+  if(!list.length){setHTML(out,'<div class="empty">還沒有訊號紀錄。記錄第一個,或按「載入範例訊號」看看統計長什麼樣子。</div>');return}
+  var rows=list.map(function(s){var c=classify(s);s._c=c;
+    var cc=c.cat==="TRUE_POSITIVE"?"go":c.cat.indexOf("FALSE")===0||c.cat==="REGIME_MISMATCH"?"stop":"warn";
+    return '<tr><td>'+esc(s.date)+'</td><td><b>'+esc(s.sym)+'</b>'+(s.ex?' <span class="mini">範例</span>':'')+'</td><td>'+esc(s.src)+'</td><td>'+s.dir+'</td><td>'+(c.d!=null?'<span class="'+(c.d>=0?"pos":"neg")+'">'+pct(c.d*100,1)+'</span>':'-')+'</td><td><span class="badge '+cc+'">'+c.cat+'</span></td><td><button class="small" data-sdel="'+s.id+'">刪除</button></td></tr>'}).join("");
+  var by={},bm={};
+  list.forEach(function(s){var c=s._c;if(c.cat==="PENDING"||c.cat==="SKIPPED")return;
+    var k=s.src,m=s.date.slice(0,7);[[by,k],[bm,m]].forEach(function(p){var o=p[0][p[1]]=p[0][p[1]]||{n:0,tp:0,fp:0,sev:0,rm:0,neu:0,mo:0,r:[]};o.n++;
+      if(c.cat==="TRUE_POSITIVE")o.tp++;else if(c.cat.indexOf("FALSE")===0){o.fp++;if(c.cat==="FALSE_POSITIVE_SEVERE")o.sev++}else if(c.cat==="REGIME_MISMATCH")o.rm++;else if(c.cat==="NEUTRAL")o.neu++;else if(c.cat==="MISSED_OPPORTUNITY")o.mo++;
+      if(isF(s.r5))o.r.push(s.r5/100)})});
+  function sumRows(o){return Object.keys(o).sort().map(function(k){var a=o[k],dec=a.tp+a.fp,acc=dec?a.tp/dec:null,fpr=a.n?a.fp/a.n:0;
+    return '<tr><td>'+esc(k)+'</td><td>'+a.n+'</td><td>'+a.tp+'</td><td>'+a.fp+'</td><td>'+a.rm+'</td><td>'+a.neu+'</td><td>'+a.mo+'</td><td>'+(acc!=null?Math.round(acc*100)+'%':'-')+'</td><td>'+Math.round(fpr*100)+'%</td></tr>'}).join("")}
+  var head='<thead><tr><th>分組</th><th>筆數</th><th>TP</th><th>FP</th><th>REGIME</th><th>NEUTRAL</th><th>MISSED</th><th>準確率</th><th>FP 率</th></tr></thead>';
+  var fb=[],bl=[];
+  Object.keys(by).forEach(function(k){var a=by[k],dec=a.tp+a.fp,acc=dec?a.tp/dec:0,fpr=a.fp/a.n,rmr=a.rm/a.n,sevr=a.sev/a.n;
+    if(a.n>=20){var nw=Math.max(.3,Math.min(2,1+(acc-.55)*.5));if(Math.abs(1-nw)>=.05)fb.push(k+":建議權重 "+nw.toFixed(2)+"(準確率 "+Math.round(acc*100)+"%,樣本 "+a.n+")");
+      if(fpr>.15)bl.push(k+":false_positive_cluster,嚴重度 "+(fpr>.25?"high":"medium")+"(FP 率 "+Math.round(fpr*100)+"%)");
+      if(rmr>.25)bl.push(k+":regime_sensitivity,嚴重度 medium(REGIME_MISMATCH 率 "+Math.round(rmr*100)+"%),建議加入市場環境過濾");
+      if(sevr>.10)bl.push(k+":嚴重失誤偏多,嚴重度 high(嚴重 FP 率 "+Math.round(sevr*100)+"%),建議降低部位或加確認條件")}});
+  var short=Object.keys(by).filter(function(k){return by[k].n<20});
+  setHTML(out,'<div class="tablewrap"><table><thead><tr><th>日期</th><th>代號</th><th>來源</th><th>方向</th><th>方向報酬</th><th>分類</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="result"><b>依訊號來源統計</b><div class="tablewrap"><table>'+head+'<tbody>'+sumRows(by)+'</tbody></table></div><b>依月份統計</b><div class="tablewrap"><table>'+head+'<tbody>'+sumRows(bm)+'</tbody></table></div>'+
+    '<b>回饋建議</b>'+((fb.length||bl.length)?'<ul class="reasons">'+fb.concat(bl).map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>':'<p class="mini">目前沒有達到門檻的建議。</p>')+
+    (short.length?'<p class="mini">樣本不足 20 筆,不給權重調整:'+esc(short.join("、"))+'。原專案規定至少 20 筆才有統計意義。</p>':'')+
+    '<p class="mini">準確率 = TP ÷ (TP + FP)。分類規則:沒下單且方向報酬 ≥ 2% 是 MISSED_OPPORTUNITY;市場環境改變且虧損超過 2% 是 REGIME_MISMATCH;報酬絕對值 < 0.5% 是 NEUTRAL;其餘依方向判 TP 或 FP(虧超過 2% 為 SEVERE)。權重建議公式:新權重 = 1 + (準確率 − 0.55) × 0.5,限制在 0.3 到 2.0。報酬是價格變動,不含部位大小、槓桿與手續費。</p></div>');
+}
+$("gsOut").addEventListener("click",function(ev){var id=ev.target.getAttribute&&ev.target.getAttribute("data-sdel");if(!id)return;
+  if(ev.target.getAttribute("data-armed")==="1"){state.signals=state.signals.filter(function(x){return x.id!==id});save();renderSignals()}else{ev.target.setAttribute("data-armed","1");ev.target.textContent="再按一次"}});
+
+/* ================= backup ================= */
+function bkObj(){return {v:3,theses:state.theses,signals:state.signals,analyses:state.analyses,settings:state.settings}}
+$("bkExport").onclick=function(){$("bkText").value=JSON.stringify(bkObj());$("bkMsg").textContent="已匯出,請複製後另外保存。"};
+$("bkCopy").onclick=function(){var ta=$("bkText");if(!ta.value)ta.value=JSON.stringify(bkObj());
+  try{navigator.clipboard.writeText(ta.value).then(function(){$("bkMsg").textContent="已複製。"},function(){ta.select();$("bkMsg").textContent="請手動複製選取的文字。"})}catch(e){ta.select()}};
+$("bkImport").onclick=function(){try{var o=JSON.parse($("bkText").value);if(!o||!Array.isArray(o.theses))throw 0;state.theses=o.theses;state.signals=Array.isArray(o.signals)?o.signals:[];if(Array.isArray(o.analyses)){state.analyses=o.analyses;state.analyses.forEach(putAnalysis)}if(o.settings)state.settings=o.settings;save();renderAll();$("bkMsg").textContent="已匯入 "+o.theses.length+" 個想法、"+state.signals.length+" 個訊號、"+state.analyses.length+" 筆個股分析。"}catch(e){$("bkMsg").textContent="這段文字不是有效的備份,請重新貼上匯出的內容。"}};
+$("bkClearEx").onclick=function(){state.theses=state.theses.filter(function(t){return !t.ex});state.signals=state.signals.filter(function(s){return !s.ex});save();$("bkMsg").textContent="已清除範例資料。"};
+
+load();fixState();syncMethod();
+if(state.regime&&state.regime.label)$("gReg").value=state.regime.label;
+$("bkClearEx").onclick=function(){state.theses=state.theses.filter(function(t){return !t.ex});state.signals=state.signals.filter(function(s){return !s.ex});save();renderAll();$("bkMsg").textContent="已清除範例資料。"};
+route();recompute();loadIndex().then(function(){renderHistory();initDb()});
+})();
+</script>
+</body></html>
